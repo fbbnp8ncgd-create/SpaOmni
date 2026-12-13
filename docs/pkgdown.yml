@@ -1,0 +1,27 @@
+pandoc: '3.11'
+pkgdown: 2.1.3
+pkgdown_sha: ~
+articles:
+  articles/v00_example_data: v00_example_data.html
+  articles/v00_gallery: v00_gallery.html
+  articles/v01_quick_start: v01_quick_start.html
+  articles/v02_st_preprocessing: v02_st_preprocessing.html
+  articles/v03_st_annotation: v03_st_annotation.html
+  articles/v04_st_spatial_domain: v04_st_spatial_domain.html
+  articles/v05_st_neighborhood: v05_st_neighborhood.html
+  articles/v06_st_niche: v06_st_niche.html
+  articles/v07_st_communication: v07_st_communication.html
+  articles/v08_st_pseudotime: v08_st_pseudotime.html
+  articles/v09_st_coexpression_enrichment: v09_st_coexpression_enrichment.html
+  articles/v10_st_cnv: v10_st_cnv.html
+  articles/v11_sp_preprocessing: v11_sp_preprocessing.html
+  articles/v12_sp_annotation: v12_sp_annotation.html
+  articles/v13_sp_spatial_domain: v13_sp_spatial_domain.html
+  articles/v14_sp_niche: v14_sp_niche.html
+  articles/v15_sp_enrichment: v15_sp_enrichment.html
+  articles/v16_multiomics_integration: v16_multiomics_integration.html
+  articles/v17_theme_and_palette: v17_theme_and_palette.html
+last_built: 2026-11-12T07:20Z
+urls:
+  reference: https://fbbnp8ncgd-create.github.io/SpaOmni/reference
+  article: https://fbbnp8ncgd-create.github.io/SpaOmni/articles
