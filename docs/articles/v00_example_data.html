@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- Static article synchronized with its Rmd source; rebuild with pkgdown when R is available. --><html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Example Data • SpaOmni</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
+<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Example Data">
+</head>
+<body>
+    <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
+
+
+    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+
+    <a class="navbar-brand me-2" href="../index.html">SpaOmni</a>
+
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="navbar" class="collapse navbar-collapse ms-3">
+      <ul class="navbar-nav me-auto">
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-get-started" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Get Started</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-get-started">
+<li><a class="dropdown-item" href="../articles/v01_quick_start.html">Quick Start</a></li>
+    <li><a class="dropdown-item" href="../articles/v00_example_data.html">Example Data</a></li>
+    <li><a class="dropdown-item" href="../articles/v00_gallery.html">Figure Gallery (v1.0.0)</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-spatial-transcriptomics" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Spatial Transcriptomics</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-spatial-transcriptomics">
+<li><a class="dropdown-item" href="../articles/v02_st_preprocessing.html">ST Preprocessing</a></li>
+    <li><a class="dropdown-item" href="../articles/v03_st_annotation.html">ST Annotation</a></li>
+    <li><a class="dropdown-item" href="../articles/v04_st_spatial_domain.html">ST Spatial Domain</a></li>
+    <li><a class="dropdown-item" href="../articles/v05_st_neighborhood.html">ST Neighborhood</a></li>
+    <li><a class="dropdown-item" href="../articles/v06_st_niche.html">ST Niche</a></li>
+    <li><a class="dropdown-item" href="../articles/v07_st_communication.html">ST Communication</a></li>
+    <li><a class="dropdown-item" href="../articles/v08_st_pseudotime.html">ST Pseudotime</a></li>
+    <li><a class="dropdown-item" href="../articles/v09_st_coexpression_enrichment.html">ST Co-expression &amp; Enrichment</a></li>
+    <li><a class="dropdown-item" href="../articles/v10_st_cnv.html">ST CNV</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-spatial-proteomics" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Spatial Proteomics</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-spatial-proteomics">
+<li><a class="dropdown-item" href="../articles/v11_sp_preprocessing.html">SP Preprocessing</a></li>
+    <li><a class="dropdown-item" href="../articles/v12_sp_annotation.html">SP Annotation</a></li>
+    <li><a class="dropdown-item" href="../articles/v13_sp_spatial_domain.html">SP Spatial Domain</a></li>
+    <li><a class="dropdown-item" href="../articles/v14_sp_niche.html">SP Niche</a></li>
+    <li><a class="dropdown-item" href="../articles/v15_sp_enrichment.html">SP Enrichment</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-multi-omics-integration" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Multi-omics Integration</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-multi-omics-integration">
+<li><a class="dropdown-item" href="../articles/v16_multiomics_integration.html">ST + SP Integration</a></li>
+  </ul>
+</li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-style" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Style</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-style">
+<li><a class="dropdown-item" href="../articles/v17_theme_and_palette.html">Theme, Palette and Figure Export</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      </ul>
+<ul class="navbar-nav">
+<li class="nav-item"><form class="form-inline" role="search">
+ <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
+</form></li>
+
+      </ul>
+</div>
+
+
+  </div>
+</nav><div class="container template-article">
+
+
+
+
+<div class="row">
+  <main id="main" class="col-md-9"><div class="page-header">
+      <img src="../logo.png" class="logo" alt=""><h1>Example Data</h1>
+                        <h4 data-toc-skip class="author">Yuting
+Song</h4>
+      
+      <small class="dont-index">Source: <a href="https://github.com/fbbnp8ncgd-create/SpaOmni/blob/HEAD/vignettes/articles/v00_example_data.Rmd" class="external-link"><code>vignettes/articles/v00_example_data.Rmd</code></a></small>
+      <div class="d-none name"><code>v00_example_data.Rmd</code></div>
+    </div>
+
+    
+    
+<p>The tutorials use a spatial subset of the <strong>colon adenocarcinoma (COAD)</strong> dataset from <a href="https://spatch.pku-genomics.org/">SPATCH</a>, profiled with Xenium 5K spatial transcriptomics and CODEX 16-plex spatial proteomics in adjacent tissue sections.</p>
+<p>Source: Ren P et al. Systematic benchmarking of high-throughput subcellular spatial transcriptomics platforms across human tumors. <em>Nature Communications</em>. 2025;16:9232. <a href="https://doi.org/10.1038/s41467-025-64292-3">doi:10.1038/s41467-025-64292-3</a>.</p>
+<h2 id="dataset-overview">Dataset overview<a aria-label="anchor" class="anchor" href="#dataset-overview"></a></h2>
+<table class="table">
+<thead>
+<tr>
+<th style="text-align:left">File</th>
+<th style="text-align:left">Platform</th>
+<th style="text-align:right">Input cells</th>
+<th style="text-align:right">Features</th>
+<th style="text-align:right">Cells after tutorial QC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>st_coad.rds</code></td>
+<td style="text-align:left">Xenium 5K</td>
+<td style="text-align:right">30,763</td>
+<td style="text-align:right">4,911 genes</td>
+<td style="text-align:right">29,018</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>sp_coad.rds</code></td>
+<td style="text-align:left">CODEX</td>
+<td style="text-align:right">22,284</td>
+<td style="text-align:right">16 proteins</td>
+<td style="text-align:right">22,284</td>
+</tr>
+</tbody>
+</table>
+<p>The input objects contain expression values in the <code>counts</code> layer, spatial coordinates (<code>x</code>, <code>y</code>), and the source cell-type annotations. They are inputs to the preprocessing tutorials, not the fully processed analysis objects. The example is distinct from the full COAD case study in the manuscript.</p>
+<h2 id="download">Download<a aria-label="anchor" class="anchor" href="#download"></a></h2>
+<p>Open the <a href="https://spatch.pku-genomics.org/download">SPATCH download page</a>. Select the COAD row for Xenium 5K, and download the files in the <strong>Transcriptome</strong> and <strong>Proteome</strong> columns. Extract <code>transcriptome.zip</code> and <code>proteome.zip</code>. Place the two extracted H5AD files together in a directory of your choice, using these names:</p>
+<pre><code class="language-text">spatch_coad/
+├── adata.h5ad
+└── adata_codex.h5ad
+</code></pre>
+<p>The download buttons may generate temporary URLs; use the portal rather than saving those URLs in scripts. The source data remain available through SPATCH and are not distributed with this package. The MIT license applies to SpaOmni code, not to third-party data; consult the original data terms before redistribution.</p>
+<h2 id="data-preparation">Data preparation<a aria-label="anchor" class="anchor" href="#data-preparation"></a></h2>
+<p>Both modalities are cropped using the shared spatial coordinates in <code>obsm/spatial</code>, with <strong>5000 ≤ x &lt; 7500 μm</strong> and <strong>4000 ≤ y &lt; 6000 μm</strong> (a 2,500 × 2,000 μm rectangular window).</p>
+<ul>
+<li>ST: retain cells with <code>high_quality == 1</code>, valid coordinates and nonempty annotations within the window; retain genes detected in at least 10 of those cells. Construct a Seurat object with the <code>Spatial</code> assay.</li>
+<li>SP: retain cells in the same spatial window and construct a Seurat object with the <code>Protein</code> assay, retaining all 16 measured proteins and the original annotation.</li>
+<li>No <code>codex_common</code> filter or 50 μm binning is applied for this tutorial subset. No new normalization, dimensionality reduction or clustering is performed during example preparation.</li>
+</ul>
+<p>The Python script exports the selected ST counts in sparse format and CODEX intensities as float32, preserving the source cell order. The R script constructs the two Seurat objects with the expression values, spatial coordinates, cell-type annotations and metadata used in the tutorials.</p>
+<p>Run the commands from the SpaOmni repository root. Replace the input directory if needed. The Python step requires <code>h5py</code> and <code>numpy</code>; the R step requires Seurat (v5) and Matrix.</p>
+<pre><code class="language-sh">python -m pip install h5py numpy
+python scripts/export_coad_demo.py spatch_coad example_data
+Rscript scripts/prepare_coad_demo.R example_data
+</code></pre>
+<p>The first command after installation writes temporary import files under <code>example_data/.coad_demo_import/</code>. The R script writes <code>st_coad.rds</code>, <code>sp_coad.rds</code>, <code>sp_protein_expression.csv</code>, and <code>sp_coordinates.csv</code> to <code>example_data/</code>. Check the reported dimensions against the table above. The intermediate import files may be removed after successful preparation.</p>
+<h2 id="load-example-data">Load example data<a aria-label="anchor" class="anchor" href="#load-example-data"></a></h2>
+<p>Install SpaOmni v1.0.0 as described in the <a href="v01_quick_start.html">Quick Start</a>. Set the data and output directories to persistent paths before running the tutorials.</p>
+<pre><code class="language-r">library(SpaOmni)
+
+Sys.setenv(
+  SPAOMNI_DATA_DIR = normalizePath("example_data", mustWork = TRUE),
+  SPAOMNI_OUT_DIR = file.path(getwd(), "example_results")
+)
+data_dir &lt;- Sys.getenv("SPAOMNI_DATA_DIR")
+st_obj &lt;- load_st_data(file.path(data_dir, "st_coad.rds"))
+sp_obj &lt;- load_sp_data(file = file.path(data_dir, "sp_coad.rds"),
+                       format = "seurat", assay = "Protein")
+dim(st_obj)
+dim(sp_obj)
+</code></pre>
+<p>Continue with <a href="v02_st_preprocessing.html">ST Preprocessing</a> and <a href="v11_sp_preprocessing.html">SP Preprocessing</a>. The ST tutorial uses <code>min_counts = 100</code>, <code>min_features = 50</code>, and <code>max_mt_pct = 100</code>; the SP tutorial uses <code>min_counts = 10</code> and <code>min_proteins = 3</code>. These filters account for the difference between the input ST size and the 29,018-cell processed example shown in the gallery.</p>
+<p>The two sections have independently segmented cells. A shared coordinate window does not imply true one-to-one molecular measurements. Spatial nearest-neighbor matches in the integration tutorial are proxy correspondences; the manuscript's composition-based joint niche analysis instead retains the separate observations.</p>
+
+</main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
+</div>
+
+
+
+    <footer><div class="pkgdown-footer-left">
+  <p>Developed by Yuting Song.</p>
+</div>
+
+<div class="pkgdown-footer-right">
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+</div>
+
+    </footer>
+</div>
+
+
+
+
+
+  </body>
+</html>
