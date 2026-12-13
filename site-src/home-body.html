@@ -81,8 +81,15 @@
 <section aria-labelledby="so-quick-heading" class="so-section" id="quick-start">
 <div class="so-wrap so-start-grid">
 <div><p class="so-overline">GET STARTED</p><h2 id="so-quick-heading">Start with a few lines of R.</h2><p class="so-start-copy">SpaOmni provides documented workflows for ST, SP and joint analysis. Begin with the ST preprocessing example or open the dedicated platform tutorials.</p><div aria-label="Supported inputs" class="so-formats"><span>Visium</span><span>Visium HD</span><span>Xenium</span><span>h5ad</span><span>CSV / TSV</span><span>Seurat RDS</span></div><a class="so-text-link" href="articles/v01_quick_start.html">Read the full Quick Start <span aria-hidden="true">↗</span></a></div>
-<div class="so-code-wrap"><div class="so-code-header"><span><i aria-hidden="true" class="so-code-dot"></i> R · Quick Start</span><button aria-label="Copy R code to clipboard" id="so-copy-code" type="button">Copy code</button></div><pre><code id="so-code-content"># Install from the project's GitHub repository
-remotes::install_github("fbbnp8ncgd-create/SpaOmni")
+<div class="so-code-wrap"><div class="so-code-header"><span><i aria-hidden="true" class="so-code-dot"></i> R · Quick Start</span><button aria-label="Copy R code to clipboard" id="so-copy-code" type="button">Copy code</button></div><pre><code id="so-code-content"># Option 1: source archive (recommended; install dependencies first)
+install.packages(
+  "https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/SpaOmni_1.0.0.tar.gz",
+  repos = NULL, type = "source"
+)
+
+# Option 2: GitHub (requires devtools; alternative to Option 1)
+# devtools::install_github("fbbnp8ncgd-create/SpaOmni")
+
 library(SpaOmni)
 
 # Load and preprocess ST data

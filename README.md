@@ -42,10 +42,24 @@ See the [complete figure gallery](https://fbbnp8ncgd-create.github.io/SpaOmni/ar
 - Seurat 5.0 or later
 - Installation of optional analysis backends only for functions that require them
 
-### Install from GitHub
+### Option 1: Install from the source archive (recommended)
+
+The source archive is the smaller download (883 KB). Install the required dependencies listed in [DESCRIPTION](https://github.com/fbbnp8ncgd-create/SpaOmni/blob/main/DESCRIPTION) before using this method.
 
 ```r
-remotes::install_github("fbbnp8ncgd-create/SpaOmni")
+install.packages(
+  "https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/SpaOmni_1.0.0.tar.gz",
+  repos = NULL, type = "source"
+)
+library(SpaOmni)
+```
+
+### Option 2: Install from GitHub
+
+Install `devtools` if needed. This method downloads the full repository.
+
+```r
+devtools::install_github("fbbnp8ncgd-create/SpaOmni")
 library(SpaOmni)
 ```
 

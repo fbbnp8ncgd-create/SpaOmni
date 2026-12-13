@@ -23,3 +23,4 @@
 # stray device output from a non-interactive plotting run; not part of the package
 ^Rplots\.pdf$
 ^\.git$
+^SpaOmni_.*\.tar\.gz$
