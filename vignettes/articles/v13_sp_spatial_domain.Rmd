@@ -1,0 +1,98 @@
+---
+title: "SP Spatial Domain Analysis"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SP Spatial Domain Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`sp_obj` with `sp_cell_type` labels from **`v12_sp_annotation`**. Domains are
+written to `obj@meta.data$sp_domain`.
+
+```{r load-input}
+sp_obj <- readRDS(file.path(out_dir, "rds", "sp_annotated.rds"))
+```
+
+## Spatial Domain Identification
+
+A *domain* is a contiguous region of tissue, so the clustering has to see the
+coordinates and not only the antibody intensities. `"louvain_spatial"` builds a
+`k`-nearest-neighbour graph in space, smooths each cell's protein profile over
+its neighbours, and runs Louvain on the result; the number of domains follows
+from `resolution` rather than being fixed in advance.
+
+```{r sp-domain}
+sp_obj <- sp_spatial_domain(sp_obj, method = "louvain_spatial",
+                            resolution = 0.3, k = 20, seed = 42)
+table(sp_obj$sp_domain)
+```
+
+`"kmeans_spatial"` is an alternative when a fixed number of domains is required. If k-means reports "Quick-TRANSfer stage steps exceeded maximum", check convergence and consider increasing `iter.max`.
+
+```{r sp-domain-kmeans, eval=FALSE}
+sp_kmeans <- sp_spatial_domain(sp_obj, method = "kmeans_spatial",
+                               n_domains = 6, seed = 42)
+```
+
+```{r sp-domain-plots}
+plot_sp_domain_spatial(sp_obj,
+                       save_path = file.path(out_dir, "plots", "sp_domain_spatial.png"))
+plot_sp_domain_umap(sp_obj,
+                    save_path = file.path(out_dir, "plots", "sp_domain_umap.png"))
+plot_sp_domain_adjacency(sp_obj,
+                         save_path = file.path(out_dir, "plots", "sp_domain_adjacency.png"))
+plot_sp_domain_area(sp_obj,
+                    save_path = file.path(out_dir, "plots", "sp_domain_area.png"))
+```
+
+![`plot_sp_domain_spatial()` — spatial domains on the proteomics section.](figures/13_sp_domain_spatial.png){width=100%}
+
+![`plot_sp_domain_umap()` — the same domains in the expression embedding.](figures/13_sp_domain_umap.png){width=100%}
+
+![`plot_sp_domain_adjacency()` — which domains border which.](figures/13_sp_domain_adjacency.png){width=100%}
+
+![`plot_sp_domain_area()` — area occupied by each domain.](figures/13_sp_domain_area.png){width=100%}
+
+`plot_sp_domain_boundary()` draws density contours per domain. Domains that are
+scattered rather than contiguous produce no closed contour, and `stat_contour()`
+says so once per empty domain — read those warnings as a statement about the
+segmentation, not about the plot.
+
+```{r sp-domain-boundary}
+plot_sp_domain_boundary(sp_obj,
+                        save_path = file.path(out_dir, "plots", "sp_domain_boundary.png"))
+```
+
+![`plot_sp_domain_boundary()` — domain boundaries drawn over the cells, which is where interface biology lives.](figures/13_sp_domain_boundary.png){width=100%}
+
+## Domain Markers and Statistics
+
+```{r sp-domain-markers}
+domain_markers <- sp_domain_markers(sp_obj, top_n = 10)
+domain_stats <- sp_domain_stats(sp_obj)
+
+plot_sp_domain_marker_heatmap(
+  domain_markers, obj = sp_obj,
+  save_path = file.path(out_dir, "plots", "sp_domain_marker_heatmap.png"))
+
+write.csv(domain_markers, file.path(out_dir, "tables", "sp_domain_markers.csv"),
+          row.names = FALSE)
+write.csv(domain_stats, file.path(out_dir, "tables", "sp_domain_stats.csv"),
+          row.names = FALSE)
+saveRDS(sp_obj, file.path(out_dir, "rds", "sp_domain.rds"))
+```
+
+![`plot_sp_domain_marker_heatmap()` — the proteins that separate the domains.](figures/13_sp_domain_marker_heatmap.png){width=100%}
+
+## Next Step
+
+Continue with **`v14_sp_niche`**.

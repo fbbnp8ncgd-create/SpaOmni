@@ -1,0 +1,135 @@
+---
+title: "SP Niche Analysis"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SP Niche Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`sp_domain` from **`v13_sp_spatial_domain`**, carrying `sp_cell_type` and `sp_domain`. Niche assignments are stored in `sp_niche`, and the local cellular mixing index is stored in `niche_mixing`. The mixing index is defined as the proportion of spatially adjacent cells whose cell types differ from that of the focal cell.
+
+```{r load-input}
+sp_obj <- readRDS(file.path(out_dir, "rds", "sp_domain.rds"))
+```
+
+## Define Niches
+
+`sp_define_niche()` implements **CCX (Cellular Contact & Functional State)** to identify spatial protein niches by integrating neighborhood cell-type composition, measured protein states, and second-order cell-type co-occurrence features. CCX constructs a distance-pruned Delaunay graph by default, with kNN as an alternative. The three feature channels are standardized and weighted before fusion and clustering, enabling the characterization of spatial microenvironment heterogeneity under limited protein marker coverage.
+
+```{r sp-niche}
+sp_obj <- sp_define_niche(sp_obj, group_by = "sp_cell_type",
+                          comp_weight  = 0.4,state_weight = 0.4,motif_weight = 0.2,
+                          n_niches = 6, method = "kmeans", seed = 42)
+table(sp_obj$sp_niche)
+```
+
+When method = "leiden" is selected, niches are identified through graph-based community detection on the fused CCX feature representation. The number of niches is determined by the resulting partition and controlled by the resolution parameter rather than a predefined n_niches.
+
+```{r sp-niche-leiden, eval=FALSE}
+sp_leiden <- sp_define_niche(sp_obj, group_by = "sp_cell_type",
+                             method = "leiden", resolution = 0.5, seed = 42)
+```
+
+## Core Visualisations
+
+```{r sp-niche-plots}
+plot_sp_niche_spatial(sp_obj,
+                      save_path = file.path(out_dir, "plots", "sp_niche_spatial.png"))
+plot_sp_niche_umap(sp_obj,
+                   save_path = file.path(out_dir, "plots", "sp_niche_umap.png"))
+plot_sp_niche_composition(sp_obj, group_by = "sp_cell_type",
+                          save_path = file.path(out_dir, "plots", "sp_niche_composition.png"))
+plot_sp_niche_alluvial(sp_obj, group_by = "sp_cell_type",
+                       save_path = file.path(out_dir, "plots", "sp_niche_alluvial.png"))
+plot_sp_niche_mixing(sp_obj,
+                     save_path = file.path(out_dir, "plots", "sp_niche_mixing.png"))
+plot_sp_niche_adjacency_network(sp_obj,
+                                save_path = file.path(out_dir, "plots", "sp_niche_adjacency.png"))
+```
+
+![`plot_sp_niche_spatial()` — niches on the proteomics section.](figures/14_sp_niche_spatial.png){width=100%}
+
+![`plot_sp_niche_umap()` — niches in the expression embedding.](figures/14_sp_niche_umap.png){width=100%}
+
+![`plot_sp_niche_composition()` — the cell-type mixture defining each niche.](figures/14_sp_niche_composition.png){width=100%}
+
+![`plot_sp_niche_alluvial()` — cell types across niches.](figures/14_sp_niche_alluvial.png){width=100%}
+
+![`plot_sp_niche_mixing()` — cellular mixing across spatial niches, quantified by the proportion of heterotypic spatial neighbors. Lower values indicate more homogeneous local cellular organization, whereas higher values indicate greater mixing of different cell types.](figures/14_sp_niche_mixing.png){width=100%}
+
+![`plot_sp_niche_adjacency()` — which niches border which.](figures/14_sp_niche_adjacency.png){width=100%}
+
+The alluvial plot needs **ggalluvial** attached for its `stratum` stat; the
+package is in `Suggests`, and `plot_sp_niche_alluvial()` checks for it before
+drawing.
+
+## Niche Markers and Protein Profiles
+
+```{r sp-niche-markers}
+niche_markers <- sp_niche_markers(sp_obj, niche_col = "sp_niche", top_n = 10)
+write.csv(niche_markers, file.path(out_dir, "tables", "sp_niche_markers.csv"),
+          row.names = FALSE)
+
+plot_sp_niche_protein_heatmap(
+  sp_obj, niche_col = "sp_niche",
+  save_path = file.path(out_dir, "plots", "sp_niche_protein_heatmap.png"))
+plot_sp_niche_protein_violin(
+  sp_obj, features = c("Pan-Cytokeratin", "CD3e", "CD68"),
+  save_path = file.path(out_dir, "plots", "sp_niche_protein_violin.png"))
+```
+
+![`plot_sp_niche_protein_heatmap()` — protein expression per niche.](figures/14_sp_niche_protein_heatmap.png){width=100%}
+
+![`plot_sp_niche_protein_violin()` — the distributions behind that heatmap, for the discriminating channels.](figures/14_sp_niche_protein_violin.png){width=100%}
+
+## Similarity, Pathways and States
+
+`sp_niche_pathway()` scores each niche against MSigDB Hallmark sets and takes
+roughly a minute and a half on this section — the mapping from a 16-plex
+antibody panel to gene-level sets is the expensive part.
+
+```{r sp-niche-summaries}
+niche_similarity <- sp_niche_similarity(sp_obj, niche_col = "sp_niche",
+                                        group_by = "sp_cell_type")
+plot_sp_niche_similarity_heatmap(
+  niche_similarity,
+  save_path = file.path(out_dir, "plots", "sp_niche_similarity.png"))
+
+niche_pathways <- sp_niche_pathway(sp_obj, niche_col = "sp_niche",
+                                   species = "human")
+plot_sp_niche_pathway_heatmap(
+  niche_pathways,
+  save_path = file.path(out_dir, "plots", "sp_niche_pathway_heatmap.png"))
+
+niche_state <- sp_niche_state(sp_obj, niche_col = "sp_niche",
+                              group_by = "sp_cell_type")
+plot_sp_niche_state_heatmap(
+  niche_state,
+  save_path = file.path(out_dir, "plots", "sp_niche_state_heatmap.png"))
+```
+
+![`plot_sp_niche_similarity()` — pairwise niche similarity.](figures/14_sp_niche_similarity.png){width=100%}
+
+![`plot_sp_niche_pathway_heatmap()` — pathway scores per niche.](figures/14_sp_niche_pathway_heatmap.png){width=100%}
+
+![`plot_sp_niche_state_heatmap()` — functional state scores per niche.](figures/14_sp_niche_state_heatmap.png){width=100%}
+
+```{r sp-niche-save}
+saveRDS(niche_markers, file.path(out_dir, "rds", "sp_niche_markers.rds"))
+saveRDS(niche_pathways, file.path(out_dir, "rds", "sp_niche_pathways.rds"))
+saveRDS(sp_obj, file.path(out_dir, "rds", "sp_niche.rds"))
+```
+
+## Next Step
+
+Continue with **`v15_sp_enrichment`**, or use `sp_niche.rds` for
+**`v16_multiomics_integration`**.

@@ -1,0 +1,257 @@
+---
+title: "SP Annotation"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SP Annotation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`sp_obj` from **`v11_sp_preprocessing`**.
+
+## Overview
+
+Recommended workflow for spatial proteomics annotation:
+
+1. **Find cluster markers** — `sp_deg()` screens proteins enriched in each cluster (exploratory).
+2. **Visualize expression per cluster** — dot / violin / heatmap / spatial maps to inspect which proteins define each cluster.
+3. **Manual annotation** — assign biological cell-type names with `annotate_celltypes()` after reviewing the plots.
+
+No pre-defined marker list is required.
+
+Final labels are stored in `obj@meta.data$sp_cell_type`.
+
+```{r load-input}
+sp_obj <- readRDS(file.path(out_dir, "rds", "sp_preprocessed.rds"))
+```
+
+## Cluster Marker Discovery
+
+`sp_deg()` runs a one-vs-rest screen (`Seurat::FindAllMarkers`). Treat output as **exploratory**; confirm patterns in the plots below before annotating.
+
+```{r sp-deg}
+sp_markers <- sp_deg(sp_obj, group_by = "seurat_clusters")
+write.csv(
+  sp_markers,
+  file.path(out_dir, "tables", "sp_markers.csv"),
+  row.names = FALSE
+)
+```
+
+## Top Proteins per Cluster
+
+**DEG top N** — highest log2FC markers per cluster (`get_top_markers()`).
+
+```{r sp-top-deg}
+top5_deg <- get_top_markers(
+  sp_markers, top_n = 5,
+  p_adj_cutoff = 0.05, logfc_threshold = 0, only_pos = TRUE
+)
+top2_deg <- get_top_markers(
+  sp_markers, top_n = 2,
+  p_adj_cutoff = 0.05, logfc_threshold = 0, only_pos = TRUE
+)
+
+top5_list <- split(as.character(top5_deg$gene), top5_deg$cluster)
+top2_list <- split(as.character(top2_deg$gene), top2_deg$cluster)
+
+write.csv(
+  top5_deg,
+  file.path(out_dir, "tables", "sp_top5_deg_proteins_by_cluster.csv"),
+  row.names = FALSE
+)
+```
+
+**Top N by mean expression** — most highly expressed proteins per cluster (`get_top_expressed()`).
+
+```{r sp-top-expr}
+top5_expr <- get_top_expressed(sp_obj, top_n = 5)
+top5_expr_list <- get_top_expressed(sp_obj, top_n = 5, output = "list")
+
+write.csv(
+  top5_expr,
+  file.path(out_dir, "tables", "sp_top5_expr_proteins_by_cluster.csv"),
+  row.names = FALSE
+)
+```
+
+## Inspect Cluster Expression
+
+`plot_sp_marker_*()` accepts a DEG data.frame, a named protein list, or a character vector.
+
+```{r sp-marker-plots}
+# --- DEG top markers ---
+# ncol = NULL (the default) stacks the markers on one shared group axis,
+# which stays readable with 16 markers x 17 clusters; a number gives a grid.
+plot_sp_marker_violin(
+  sp_obj, sp_markers, top_n = 2, pt.size = 0,
+  save_path = file.path(out_dir, "plots", "sp_marker_violin.png")
+)
+plot_sp_marker_heatmap(
+  sp_obj, sp_markers, top_n = 5,
+  save_path = file.path(out_dir, "plots", "sp_marker_heatmap.png")
+)
+plot_sp_protein_expression_spatial(
+  sp_obj,
+  features = c("CD4", "CD68", "Pan-Cytokeratin"),
+  # pt.size = NULL (the default) sizes the dots from the section's extent, so
+  # the panel stays readable whatever the tissue's dimensions are.
+  ncol = 3,
+  save_path = file.path(out_dir, "plots", "sp_protein_expression_spatial.png")
+)
+```
+
+![`plot_sp_marker_violin()` — the top two DEG proteins per cluster.](figures/12_sp_marker_violin.png){width=100%}
+
+![`plot_sp_marker_heatmap()` — the top five DEG proteins per cluster, scaled.](figures/12_sp_marker_heatmap.png){width=100%}
+
+![`plot_sp_protein_expression_spatial()` — three lineage-defining channels mapped on the section.](figures/12_sp_protein_expression_spatial.png){width=100%}
+
+The same three functions accept a named protein list instead of a DEG table, so
+the top-*expressed* proteins can be inspected the same way. On a targeted panel
+the two views often disagree: the most abundant channel in a cluster is usually
+a lineage backbone shared with its neighbours, while the DEG screen returns what
+separates them.
+
+```{r sp-marker-plots-expr}
+plot_sp_marker_violin(
+  sp_obj, top5_expr_list, pt.size = 0,
+  save_path = file.path(out_dir, "plots", "sp_top5_expr_marker_violin.png")
+)
+plot_sp_marker_heatmap(
+  sp_obj, top5_expr_list,
+  save_path = file.path(out_dir, "plots", "sp_top5_expr_marker_heatmap.png")
+)
+plot_sp_protein_expression_spatial(
+  sp_obj, top5_expr_list, top_n = 2, ncol = 4,
+  save_path = file.path(out_dir, "plots", "sp_top2_expr_protein_spatial.png")
+)
+```
+
+![`plot_sp_marker_violin()` on the top-expressed proteins — compare against the DEG violins above: the abundant channels are shared across clusters where the DEG panel separates them.](figures/12_sp_top5_expr_marker_violin.png){width=100%}
+
+![`plot_sp_marker_heatmap()` on the same top-expressed proteins.](figures/12_sp_top5_expr_marker_heatmap.png){width=100%}
+
+![`plot_sp_protein_expression_spatial()` — the two most abundant channels per cluster mapped on the section.](figures/12_sp_top2_expr_protein_spatial.png){width=100%}
+
+## Marker-based and Panel-based Shortcuts
+
+Two helpers turn a marker definition into labels without writing a mapping by
+hand. `sp_annotate_markers()` scores each cluster against a named list of panel
+markers; `sp_annotate_panel()` reads the assignment off a `panel_info` table that
+already carries a `cell_type` column. Both write `sp_cell_type`.
+
+```{r sp-annotate-helpers, eval=FALSE}
+panel_markers <- list(
+  Epithelial  = "Pan-Cytokeratin",
+  T_cell      = c("CD3e", "CD4", "CD8"),
+  B_cell      = "CD20",
+  Myeloid     = c("CD68", "CD163", "CD11c"),
+  Endothelial = "CD34",
+  Stromal     = "SMA",
+  NK          = "CD56",
+  Treg        = "FOXP3"
+)
+sp_marker_labelled <- sp_annotate_markers(sp_obj, panel_markers,
+                                          group_by = "seurat_clusters")
+
+panel_info <- sp_obj@misc$panel_info
+# one lineage per antibody, in the row order of panel_info
+panel_info$cell_type <- c("T_cell", "B_cell", "T_cell", "NK", "Epithelial")
+sp_panel_labelled <- sp_annotate_panel(sp_obj, panel_info,
+                                       group_by = "seurat_clusters")
+```
+
+## Manual Cluster Annotation
+
+`annotate_celltypes()` takes the cluster IDs and a label per cluster, so the
+usual route is to write the vector out after reading the plots above; unlisted
+clusters receive `"Unknown"`.
+
+The CODEX object behind these figures ships with an expert per-cell `annotation`
+column, so the final labels are taken from the data instead: each of the 17
+clusters gets the annotation the majority of its cells already carry, which
+resolves to six types — Epithelial, Fibroblast, Endothelial, Macrophage, CD4T
+and CD8T.
+
+```{r sp-manual-annotate}
+tb  <- table(sp_obj$seurat_clusters, sp_obj$annotation)
+lab <- setNames(colnames(tb)[max.col(tb, ties.method = "first")], rownames(tb))
+
+sp_obj <- annotate_celltypes(
+  sp_obj,
+  cluster_ids     = names(lab),
+  celltype_labels = unname(lab),
+  cluster_column  = "seurat_clusters",
+  celltype_column = "sp_cell_type",
+  unknown_label   = "Unknown"
+)
+
+table(sp_obj$seurat_clusters, sp_obj$sp_cell_type, useNA = "ifany")
+```
+
+## Annotated Result Visualization
+
+```{r sp-annotate-plots}
+plot_sp_annotation_spatial(
+  sp_obj, group_by = "sp_cell_type",
+  save_path = file.path(out_dir, "plots", "sp_annotation_spatial.png")
+)
+plot_sp_celltype_proportion(
+  sp_obj, group_by = "sp_cell_type",
+  save_path = file.path(out_dir, "plots", "sp_celltype_proportion.png")
+)
+```
+
+![`plot_sp_annotation_spatial()` — the final `sp_cell_type` labels on the section.](figures/12_sp_annotation_spatial.png){width=100%}
+
+![`plot_sp_celltype_proportion()` — share of cells per annotated type.](figures/12_sp_celltype_proportion.png){width=100%}
+
+`sp_cell_type` is the majority label of each cluster, so a composition of
+`sp_cell_type` split by `seurat_clusters` is circular by construction: every bar
+comes out a solid 100% of one type and the alluvial is one ribbon per cluster.
+Both figures answer something only when the target is a label the clustering did
+not produce — an independent per-cell annotation shipped with the dataset, a
+transfer from a reference, or a second modality. Here that is the dataset's own
+CODEX annotation, which shows how cleanly each cluster maps onto it. Without
+such a column, skip these two panels rather than drawing them against
+`sp_cell_type`.
+
+```{r sp-annotate-composition}
+sp_obj$reference_annotation <- sp_obj$annotation
+
+plot_sp_composition_stack(
+  sp_obj,
+  group_by  = "reference_annotation",
+  split_by  = "seurat_clusters",
+  save_path = file.path(out_dir, "plots", "sp_composition_stack.png")
+)
+plot_sp_annotation_alluvial(
+  sp_obj,
+  from      = "seurat_clusters",
+  to        = "reference_annotation",
+  save_path = file.path(out_dir, "plots", "sp_annotation_alluvial.png")
+)
+
+saveRDS(sp_obj, file.path(out_dir, "rds", "sp_annotated.rds"))
+```
+
+![`plot_sp_composition_stack()` — each cluster's composition against the dataset's own per-cell annotation. Split against `sp_cell_type` instead, this figure would be circular by construction.](figures/12_sp_composition_stack.png){width=100%}
+
+![`plot_sp_annotation_alluvial()` — cluster to reference-annotation flow. A cluster fanning into several ribbons is one the clustering did not resolve.](figures/12_sp_annotation_alluvial.png){width=100%}
+
+## Next Step
+
+Continue with **`v13_sp_spatial_domain`**.
+
+```{r reload, eval=FALSE}
+sp_obj <- readRDS(file.path(out_dir, "rds", "sp_annotated.rds"))
+```

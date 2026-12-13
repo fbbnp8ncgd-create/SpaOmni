@@ -1,0 +1,308 @@
+---
+title: "ST + SP Multi-omics Integration"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST + SP Multi-omics Integration}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+- `st_niche` from **`v06_st_niche`** (carries `celltype`, `spatial_domain`,
+  `spatial_niche`)
+- `sp_obj` from **`v15_sp_enrichment`** (`sp_final.rds`, carrying `sp_cell_type`,
+  `sp_domain`, `sp_niche`)
+- `st_markers` from **`v03_st_annotation`** and `sp_markers` from
+  **`v11_sp_preprocessing`**, for `mo_map_markers()`
+
+```{r load-input}
+st_niche   <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+sp_obj     <- readRDS(file.path(out_dir, "rds", "sp_final.rds"))
+st_markers <- read.csv(file.path(out_dir, "tables", "st_markers.csv"),
+                       stringsAsFactors = FALSE)
+sp_markers <- read.csv(file.path(out_dir, "tables", "sp_markers.csv"),
+                       stringsAsFactors = FALSE)
+```
+
+## Registration and Sample Matching
+
+The [SPATCH COAD example](v00_example_data.html) comprises independently segmented Xenium and CODEX observations from adjacent tissue sections in a shared micron-scale coordinate system. The following calls illustrate the coordinate registration interface; an overlay does not establish true one-to-one cell identity.
+
+```{r mo-register}
+reg_result <- mo_register_coords(st_niche, sp_obj, method = "landmarks")
+mo_register_coords(st_niche, sp_obj, method = "ICP")$rmse
+
+plot_mo_registration(st_niche, sp_obj, reg_result = reg_result,
+                     save_path = file.path(out_dir, "plots", "mo_registration.png"))
+```
+
+![`plot_mo_registration()` — the two sections after coordinate registration. Everything in this chapter assumes this overlay is right, so it is the first figure to check.](figures/16_mo_registration.png){width=100%}
+
+`mo_match_samples()` returns candidate spatial correspondences for the pair-based demonstration below. Nearest-neighbor matches between adjacent sections are proxy pairs, not verified same-cell measurements. Pair-based RNA–protein correlations and WNN results from this example should be interpreted accordingly. Composition-based joint niches can instead retain both independently segmented cell populations without pair matching, as in the manuscript case study.
+
+```{r mo-match}
+pairs <- mo_match_samples(st_niche, sp_obj, match_by = "coords",
+                          coord_dist_threshold = 25)
+nrow(pairs)
+```
+
+`mo_map_markers()` asks which names on one modality have a counterpart on the
+other. Antibodies are named in CD nomenclature much more often than in HGNC
+symbols, so the function matches in three tiers — case-insensitive equality, a
+built-in alias table (MS4A1/CD20, ACTA2/SMA, the keratins/Pan-Cytokeratin), and
+finally an isoform-suffix truncation that lets CD8 reach CD8A without letting
+CD4 reach CD40.
+
+Ask it of the whole transcriptome rather than of the ST marker table: the
+question worth answering is which measured transcripts have a cognate antibody,
+not whether this section's top differential markers happen to be on the panel.
+
+```{r mo-markers-map}
+marker_map <- mo_map_markers(rownames(st_niche), sp_markers)
+marker_map <- marker_map[marker_map$match_type != "unmatched", ]
+table(marker_map$match_type)
+```
+
+## RNA-Protein Correlation
+
+`mo_rna_protein_correlation()` correlates each RNA/protein pair over the matched
+observations and returns the coefficients, BH-adjusted p-values and the paired
+vectors themselves, so the scatter plot can show the data rather than a summary
+number.
+
+```{r mo-correlation}
+corr_result <- mo_rna_protein_correlation(st_niche, sp_obj, marker_map,
+                                          method = "pearson",
+                                          matched_pairs = pairs)
+head(corr_result$correlation_matrix)
+
+plot_mo_correlation_scatter(
+  corr_result, top_n = 9,
+  save_path = file.path(out_dir, "plots", "mo_correlation_scatter.png"))
+plot_mo_correlation_heatmap(
+  corr_result,
+  save_path = file.path(out_dir, "plots", "mo_correlation_heatmap.png"))
+```
+
+![`plot_mo_correlation_scatter()` — matched RNA against protein for the paired features.](figures/16_mo_correlation_scatter.png){width=100%}
+
+![`plot_mo_correlation_heatmap()` — RNA–protein correlation across all pairs. Modest correlation is expected: the two assays measure different points in the same pathway.](figures/16_mo_correlation_heatmap.png){width=100%}
+
+Marker-level comparisons in space and by cell type. The two modalities were
+annotated independently and do not name the annotation column — or all of its
+labels — the same way, so the violins take a column per object and are drawn
+only for the labels the two share.
+
+```{r mo-markers}
+plot_mo_marker_spatial_compare(
+  st_niche, sp_obj, rna_feature = "EPCAM", protein_feature = "Pan-Cytokeratin",
+  save_path = file.path(out_dir, "plots", "mo_marker_spatial_compare.png"))
+plot_mo_paired_violin(
+  st_niche, sp_obj,
+  rna_features = c("CD3E", "CD68"), protein_features = c("CD3e", "CD68"),
+  st_group_by = "celltype", sp_group_by = "sp_cell_type",
+  save_path = file.path(out_dir, "plots", "mo_paired_violin.png"))
+```
+
+![`plot_mo_marker_spatial_compare()` — the same marker in both modalities, side by side on the registered sections.](figures/16_mo_marker_spatial_compare.png){width=100%}
+
+![`plot_mo_paired_violin()` — paired feature distributions per cell type.](figures/16_mo_paired_violin.png){width=100%}
+
+## Joint Embedding
+
+Three methods, and they do not take the same input:
+
+- **`"WNN"`** weights two modalities measured on the *same* observations, so it
+  requires `matched_pairs`. The matched protein profiles are carried onto their
+  paired ST cells as a `Protein` assay, each modality gets its own PCA
+  (`pca` and `apca`), and `FindMultiModalNeighbors()` learns the per-cell
+  weights. The result has one column per matched ST cell.
+- **`"concatenate"`** reduces each modality on its own features and stacks the
+  two embeddings into one latent space, z-scoring each block so the modality
+  with the larger variance cannot dominate. All ST cells and all SP cells are
+  kept.
+- **`"harmony"`** takes that same joint space and removes the modality offset.
+
+```{r mo-joint}
+joint_obj <- mo_joint_embedding(st_niche, sp_obj, method = "WNN",
+                                dims_rna = 1:30, dims_protein = 1:15,
+                                matched_pairs = pairs)
+
+# Both alternatives return every observation from both modalities.
+ncol(mo_joint_embedding(st_niche, sp_obj, method = "concatenate"))
+ncol(mo_joint_embedding(st_niche, sp_obj, method = "harmony"))
+```
+
+## Joint Domains and Niches
+
+This tutorial uses the proxy-paired WNN object to demonstrate the interface. It is not the independent-observation, composition-based joint niche workflow used in the full COAD manuscript analysis.
+
+`mo_joint_domain()` clusters the joint *embedding* — the WNN graph when there is
+one, otherwise `joint_pca` / `harmony` / `pca`. It does not cluster the 2D UMAP:
+those two axes are a projection for looking at, and clusters called on them
+reflect the layout algorithm as much as the data.
+
+```{r mo-domain}
+joint_obj <- mo_joint_domain(joint_obj, resolution = 0.5)
+joint_obj <- mo_joint_niche(joint_obj, group_by = "celltype", k = 15)
+
+plot_mo_joint_umap(joint_obj,
+                   save_path = file.path(out_dir, "plots", "mo_joint_umap.png"))
+plot_mo_joint_domain_spatial(
+  joint_obj, save_path = file.path(out_dir, "plots", "mo_joint_domain_spatial.png"))
+plot_mo_joint_niche_spatial(
+  joint_obj, save_path = file.path(out_dir, "plots", "mo_joint_niche_spatial.png"))
+```
+
+![`plot_mo_joint_umap()` — the joint embedding of both modalities.](figures/16_mo_joint_umap.png){width=100%}
+
+![`plot_mo_joint_domain_spatial()` — domains called on the joint representation.](figures/16_mo_joint_domain_spatial.png){width=100%}
+
+![`plot_mo_joint_niche_spatial()` — niches called on the joint representation.](figures/16_mo_joint_niche_spatial.png){width=100%}
+
+## Niche Validation
+
+`mo_niche_validation()` cross-tabulates the two modalities' niche labels over the
+matched pairs and reports a permutation-invariant agreement score, per-modality
+purity, and a per-pair `consistency_score` that
+`plot_mo_consistency_spatial()` maps back onto the tissue.
+
+```{r mo-validation}
+validation <- mo_niche_validation(st_niche, sp_obj,
+                                  st_niche_col = "spatial_niche",
+                                  sp_niche_col = "sp_niche",
+                                  matched_pairs = pairs)
+validation$agreement_score
+
+plot_mo_niche_correspondence(
+  st_niche, sp_obj, matched_pairs = pairs,
+  save_path = file.path(out_dir, "plots", "mo_niche_correspondence.png"))
+plot_mo_domain_correspondence(
+  st_niche, sp_obj, matched_pairs = pairs,
+  save_path = file.path(out_dir, "plots", "mo_domain_correspondence.png"))
+plot_mo_alluvial(
+  st_niche, sp_obj, st_col = "celltype", sp_col = "sp_cell_type",
+  matched_pairs = pairs,
+  save_path = file.path(out_dir, "plots", "mo_alluvial.png"))
+# The confusion table, not the row-normalised correspondence matrix: on counts
+# the sector widths carry how many pairs each label holds.
+plot_mo_chord(
+  validation$confusion_table,
+  save_path = file.path(out_dir, "plots", "mo_chord.png"))
+```
+
+![`plot_mo_niche_correspondence()` — ST niches against SP niches. The correspondence summarizes the agreement between modality-specific niche labels.](figures/16_mo_niche_correspondence.png){width=100%}
+
+![The same correspondence at the domain level.](figures/16_mo_domain_correspondence.png){width=100%}
+
+![`plot_mo_alluvial()` — how labels flow between the two modalities.](figures/16_mo_alluvial.png){width=100%}
+
+![`plot_mo_chord()` — the same correspondence as a chord diagram.](figures/16_mo_chord.png){width=100%}
+
+```{r mo-consistency}
+consistency <- mo_consistency_score(st_niche, sp_obj, st_col = "celltype",
+                                    sp_col = "sp_cell_type",
+                                    matched_pairs = pairs)
+
+plot_mo_consistency_spatial(
+  joint_obj, validation = validation,
+  save_path = file.path(out_dir, "plots", "mo_consistency_spatial.png"))
+plot_mo_summary(
+  st_niche, sp_obj, joint_obj,
+  save_path = file.path(out_dir, "plots", "mo_summary.png"))
+```
+
+![`plot_mo_consistency_spatial()` — where on the section the two modalities agree. Spatial disagreement may reflect biological differences, segmentation, registration or measurement differences.](figures/16_mo_consistency_spatial.png){width=100%}
+
+![`plot_mo_summary()` — integration metrics in one panel.](figures/16_mo_summary.png){width=100%}
+
+`plot_mo_radar()` searches the metadata and then every assay of the joint
+object, so transcripts and antibodies can share a figure. Pairing the two
+modalities on the same tissue compartment — and laying the RNA axes and the
+protein axes out in the same order — turns modality agreement into a visible
+symmetry: a niche that both assays call epithelial is high on `EPCAM` and on
+`Pan-Cytokeratin`. Naming the vector labels the axes.
+
+Each axis is rescaled to [0, 1] across the displayed groups, so the chart
+answers "which niche is highest here", not "how much". With more than five
+groups the polygons are drawn as small multiples against the grey mean profile;
+`facet = FALSE` forces them back into one panel.
+
+```{r mo-radar}
+plot_mo_radar(
+  joint_obj, group_col = "joint_niche",
+  features = c("EPCAM (RNA)"     = "EPCAM",
+               "CD3E (RNA)"      = "CD3E",
+               "THY1 (RNA)"      = "THY1",
+               "PECAM1 (RNA)"    = "PECAM1",
+               "PanCK (protein)" = "Pan-Cytokeratin",
+               "CD3e (protein)"  = "CD3e",
+               "SMA (protein)"   = "SMA",
+               "CD34 (protein)"  = "CD34"),
+  save_path = file.path(out_dir, "plots", "mo_radar.png"))
+```
+
+![`plot_mo_radar()` — per-niche profiles across both modalities.](figures/16_mo_radar.png){width=100%}
+
+`SCT` keeps only the genes it retained during normalisation, so a marker such as
+`PTPRC` or `COL1A1` may be absent from a joint object even though it was in the
+raw matrix; the function names what it could not find rather than dropping the
+axis silently.
+
+## Comparing Programmes Across Modalities
+
+`plot_mo_pathway_compare()` only draws pathways scored in **both** modalities.
+Scoring one signature set on RNA and a different one on protein, then placing
+the bars side by side, invites a comparison the data cannot support — so define
+the same programmes twice, once as gene symbols and once as the antibody names
+on the panel, and score both with `sp_pathway_score()`.
+
+The names of the two lists are what the figure puts on its axis, so write them
+the way they should be read there rather than as identifiers.
+
+```{r mo-pathway}
+rna_sigs <- list(
+  `T cell`               = c("CD3E", "CD4", "CD8A"),
+  `B cell`               = "MS4A1",
+  `NK cell`              = "NCAM1",
+  `Treg`                 = "FOXP3",
+  `Myeloid`              = c("CD68", "CD163", "ITGAX"),
+  `Neutrophil`           = "MPO",
+  `Epithelial`           = c("KRT8", "KRT18", "KRT19", "EPCAM"),
+  `Stromal`              = c("ACTA2", "CD34"),
+  `Antigen presentation` = c("HLA-A", "HLA-DRA", "IDO1")
+)
+prot_sigs <- list(
+  `T cell`               = c("CD3e", "CD4", "CD8"),
+  `B cell`               = "CD20",
+  `NK cell`              = "CD56",
+  `Treg`                 = "FOXP3",
+  `Myeloid`              = c("CD68", "CD163", "CD11c"),
+  `Neutrophil`           = "MPO",
+  `Epithelial`           = "Pan-Cytokeratin",
+  `Stromal`              = c("SMA", "CD34"),
+  `Antigen presentation` = c("HLA-A", "HLA-DR", "IDO1")
+)
+
+st_prog <- sp_pathway_score(st_niche, gene_sets = rna_sigs, method = "zscore")
+sp_prog <- sp_pathway_score(sp_obj,   gene_sets = prot_sigs, method = "zscore")
+
+plot_mo_pathway_compare(
+  st_prog, sp_prog, top_n = 15,
+  save_path = file.path(out_dir, "plots", "mo_pathway_compare.png"))
+```
+
+![`plot_mo_pathway_compare()` — pathway activity from RNA against the same pathway from protein.](figures/16_mo_pathway_compare.png){width=100%}
+
+```{r mo-save}
+saveRDS(joint_obj, file.path(out_dir, "rds", "mo_joint_obj.rds"))
+saveRDS(corr_result, file.path(out_dir, "rds", "mo_correlation.rds"))
+saveRDS(validation, file.path(out_dir, "rds", "mo_validation.rds"))
+```

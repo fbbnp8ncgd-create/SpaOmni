@@ -1,0 +1,144 @@
+---
+title: "ST Spatial Domain Analysis"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Spatial Domain Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_annotated` from **`v03_st_annotation`**.
+
+```{r load-input}
+st_annotated <- readRDS(file.path(out_dir, "rds", "st_annotated.rds"))
+```
+
+Downstream sections append new metadata columns (`spatial_domain`, later
+`spatial_niche`) to the same object.
+
+## Spatial Domain Identification
+
+`st_spatial_domain()` supports `"louvain_spatial"` (expression graph reweighted
+by spatial adjacency), `"kmeans_spatial"` (expression PCs plus scaled
+coordinates) and `"BayesSpace"` (Markov random field). `louvain_spatial` chooses
+the number of domains from `resolution`; the other two take `n_domains`.
+
+```{r st-domain}
+st_annotated <- st_spatial_domain(
+  st_annotated,
+  method = "louvain_spatial",
+  resolution = 0.1,
+  k = 10,
+  seed = 42
+)
+
+plot_st_domain_spatial(st_annotated,
+                       save_path = file.path(out_dir, "plots", "st_domain_spatial.png"))
+plot_st_domain_umap(st_annotated,
+                    save_path = file.path(out_dir, "plots", "st_domain_umap.png"))
+plot_st_domain_area(st_annotated,
+                    save_path = file.path(out_dir, "plots", "st_domain_area.png"))
+plot_st_domain_adjacency(st_annotated, k = 6,
+                         save_path = file.path(out_dir, "plots", "st_domain_adjacency.png"))
+```
+
+![`plot_st_domain_spatial()` — the spatial domains on the section. Domains use neighbourhood information, so they are contiguous by construction where expression clusters are not.](figures/04_st_domain_spatial.png){width=100%}
+
+![`plot_st_domain_umap()` — the same domains in the expression embedding. Domains that overlap heavily here are separated by position rather than by transcriptome.](figures/04_st_domain_umap.png){width=100%}
+
+![`plot_st_domain_area()` — area occupied by each domain.](figures/04_st_domain_area.png){width=100%}
+
+![`plot_st_domain_adjacency()` — which domains border which, as a heatmap of shared boundary.](figures/04_st_domain_adjacency.png){width=100%}
+
+## Choosing the Resolution
+
+`plot_st_domain_silhouette()` scores the current partition; the resolution scan
+re-clusters across a grid so the chosen value can be justified rather than
+assumed.
+
+```{r st-domain-tuning}
+plot_st_domain_silhouette(st_annotated,
+                          save_path = file.path(out_dir, "plots", "st_domain_silhouette.png"))
+plot_st_domain_resolution_scan(
+  st_annotated, resolutions = seq(0.2, 1.0, 0.2), dims = 1:30,
+  save_path = file.path(out_dir, "plots", "st_domain_resolution_scan.png")
+)
+```
+
+![`plot_st_domain_silhouette()` — per-spot silhouette width. Domains with a mass of negative widths are not separable and should be merged.](figures/04_st_domain_silhouette.png){width=100%}
+
+![`plot_st_domain_resolution_scan()` — number of domains and clustering quality across the resolution sweep, which is how the reported resolution was chosen.](figures/04_st_domain_resolution_scan.png){width=100%}
+
+## Domain Markers
+
+```{r st-domain-markers}
+domain_markers <- st_domain_markers(st_annotated, top_n = 10)
+domain_stats <- st_domain_stats(st_annotated)
+
+# Take top markers from every domain (not head(gene, k), which follows table
+# order and can leave most domains without any genes on the panel — the same
+# pitfall documented for plot_st_niche_rna_dotplot()).
+top_per_domain <- function(df, n) {
+  cl <- unique(as.character(df$cluster))
+  o <- order(suppressWarnings(as.integer(sub("^.*?(\\d+)$", "\\1", cl))), cl)
+  unique(unlist(lapply(cl[o], function(c) {
+    d <- df[as.character(df$cluster) == c, , drop = FALSE]
+    head(d$gene[order(-d$avg_log2FC)], n)
+  }), use.names = FALSE))
+}
+
+plot_st_domain_marker_heatmap(
+  st_annotated, domain_markers, top_n = 3,
+  save_path = file.path(out_dir, "plots", "st_domain_marker_heatmap.png")
+)
+plot_st_domain_dotplot(
+  st_annotated, features = top_per_domain(domain_markers, 2),
+  save_path = file.path(out_dir, "plots", "st_domain_dotplot.png")
+)
+plot_st_domain_expression(
+  st_annotated, features = top_per_domain(domain_markers, 1)[1:4], ncol = 2,
+  save_path = file.path(out_dir, "plots", "st_domain_expression.png")
+)
+
+write.csv(domain_markers, file.path(out_dir, "tables", "st_domain_markers.csv"),
+          row.names = FALSE)
+write.csv(domain_stats, file.path(out_dir, "tables", "st_domain_stats.csv"),
+          row.names = FALSE)
+```
+
+![`plot_st_domain_marker_heatmap()` — scaled expression of each domain's top markers.](figures/04_st_domain_marker_heatmap.png){width=100%}
+
+![`plot_st_domain_dotplot()` — top markers from every domain as a dot plot; colour is mean expression z-scored across domains, size is detection rate.](figures/04_st_domain_dotplot.png){width=100%}
+
+![`plot_st_domain_expression()` — selected genes mapped on the section with domain boundaries overlaid.](figures/04_st_domain_expression.png){width=100%}
+
+## Alternative Algorithms
+
+```{r st-domain-alternatives, eval=FALSE}
+st_km <- st_spatial_domain(st_annotated, method = "kmeans_spatial",
+                           n_domains = 8, seed = 42)
+plot_st_domain_spatial(st_km,
+                       save_path = file.path(out_dir, "plots", "st_domain_spatial_kmeans.png"))
+
+# BayesSpace requires the BayesSpace package and is the slowest of the three.
+st_bs <- st_spatial_domain(st_annotated, method = "BayesSpace",
+                           n_domains = 8, seed = 42)
+```
+
+![`plot_st_domain_spatial()` on the k-means domains — the alternative backend, for comparison against the graph-based result above.](figures/04_st_domain_spatial_kmeans.png){width=100%}
+
+```{r st-domain-save}
+saveRDS(st_annotated, file.path(out_dir, "rds", "st_domain.rds"))
+```
+
+## Next Step
+
+Continue with **`v05_st_neighborhood`**.

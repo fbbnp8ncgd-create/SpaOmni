@@ -1,0 +1,293 @@
+---
+title: "ST Co-expression and Enrichment"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Co-expression and Enrichment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_niche` from **`v06_st_niche`** (it carries `celltype` and `spatial_niche`),
+the `st_markers` DEG table and the `st_deconv` object, both written in
+**`v03_st_annotation`** — the deconvolved proportions are the traits of the
+module–trait heatmap below.
+
+```{r load-input}
+st_niche   <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+st_markers <- read.csv(file.path(out_dir, "tables", "st_markers.csv"),
+                       stringsAsFactors = FALSE)
+```
+
+## WGCNA Co-expression
+
+`st_wgcna()` runs standard WGCNA (`method = "WGCNA"`) or hdWGCNA
+(`method = "hdWGCNA"`, metacell aggregation first); `"auto"` picks hdWGCNA when
+it is installed. Module names follow the WGCNA colour labels (`"blue"`,
+`"turquoise"`, ...) and unassigned genes land in `"grey"`.
+
+Spot-level data is sparse, and standard WGCNA usually collapses a Visium section
+into a single module. hdWGCNA aggregates neighbouring spots into metacells first
+and resolves a real module structure, so run both and drive the module figures
+from whichever one resolves more.
+
+```{r st-wgcna}
+wgcna_std <- st_wgcna(st_niche, n_genes = 3000, method = "WGCNA",
+                      min_module_size = 30, merge_cut_height = 0.25,
+                      max_cells = 8000)
+wgcna_hd <- st_wgcna(st_niche, n_genes = 3000, method = "hdWGCNA",
+                     min_module_size = 30, merge_cut_height = 0.25,
+                     group.by = "celltype")
+
+n_mods <- function(w) {
+  if (is.null(w)) 0L else length(setdiff(unique(w$module_assignments$module), "grey"))
+}
+wgcna <- if (n_mods(wgcna_hd) >= n_mods(wgcna_std)) wgcna_hd else wgcna_std
+target_module <- setdiff(unique(wgcna$module_assignments$module), "grey")[1]
+
+# Both backends return a gene tree, so draw the one from whichever resolved
+# modules: on raw spots the standard path collapses to a single module and its
+# tree is a solid band.
+plot_st_gene_dendrogram(
+  wgcna, save_path = file.path(out_dir, "plots", "st_gene_dendrogram.png"))
+```
+
+![`plot_st_gene_dendrogram()` — the WGCNA gene tree with module assignment underneath. On raw spots the standard backend collapses to a single module and this tree is a solid band; the one shown is from hdWGCNA.](figures/09_st_gene_dendrogram.png){width=100%}
+
+### Module Figures
+
+```{r st-wgcna-modules}
+plot_st_module_spatial(
+  st_niche, wgcna$eigengenes, module = target_module,
+  save_path = file.path(out_dir, "plots", "st_module_spatial.png"))
+plot_st_module_eigengene_umap(
+  st_niche, wgcna$eigengenes, module = target_module,
+  save_path = file.path(out_dir, "plots", "st_module_eigengene_umap.png"))
+plot_st_module_niche(
+  st_niche, wgcna$eigengenes, niche_col = "spatial_niche",
+  save_path = file.path(out_dir, "plots", "st_module_niche.png"))
+
+# Co-expression network of the module's top genes, thresholded at the 90th
+# percentile of the edge weight -- both backends hand over a weight on every
+# pair, so drawing all of them gives a complete graph whose layout carries no
+# information. The subtitle names the weight it thresholded: a signed-hybrid
+# adjacency for method = "WGCNA", the topological overlap for "hdWGCNA".
+plot_st_module_network(
+  wgcna, module = target_module, top_n = 30,
+  save_path = file.path(out_dir, "plots", "st_module_network.png"))
+
+# Traits worth correlating a module against are biological. nCount/nFeature are
+# sequencing-depth covariates, so a heatmap made only of those answers a QC
+# question, not "which cell type carries this module". The per-spot cell-type
+# proportions from the deconvolution in v03_st_annotation are the right trait
+# matrix here -- one continuous column per cell type -- with depth kept as an
+# explicit technical control. (cnv_score would belong here too, but module 10
+# has not run yet at this point in the pipeline.)
+prop <- readRDS(file.path(out_dir, "rds", "st_deconv.rds"))@misc$proportions_matrix
+prop <- as.matrix(prop)[colnames(st_niche), , drop = FALSE]
+traits <- data.frame(
+  prop,
+  Depth_nCount = st_niche$nCount_Spatial,
+  row.names    = colnames(st_niche),
+  check.names  = FALSE
+)
+plot_st_module_trait_heatmap(
+  wgcna, traits,
+  save_path = file.path(out_dir, "plots", "st_module_trait_heatmap.png"))
+
+hubs <- st_hub_genes(wgcna, module = target_module, top_n = 20)
+plot_st_hub_network(
+  wgcna, module = target_module, top_n = 20,
+  save_path = file.path(out_dir, "plots", "st_hub_network.png"))
+
+write.csv(hubs, file.path(out_dir, "tables", "st_wgcna_hub_genes.csv"),
+          row.names = FALSE)
+saveRDS(wgcna, file.path(out_dir, "rds", "st_wgcna_result.rds"))
+```
+
+![`plot_st_module_spatial()` — the module eigengene mapped on the section.](figures/09_st_module_spatial.png){width=100%}
+
+![`plot_st_module_eigengene_umap()` — the same eigengene on the UMAP.](figures/09_st_module_eigengene_umap.png){width=100%}
+
+![`plot_st_module_niche()` — module eigengenes by spatial niche.](figures/09_st_module_niche.png){width=100%}
+
+![`plot_st_module_network()` — the module's top genes, edges above the 90th percentile of the edge weight. The subtitle names which weight was thresholded, since the two backends carry different ones.](figures/09_st_module_network.png){width=100%}
+
+![`plot_st_module_trait_heatmap()` — module–trait correlation. The traits are the deconvolved per-spot cell-type proportions plus one sequencing-depth column kept as an explicit technical control.](figures/09_st_module_trait_heatmap.png){width=100%}
+
+![`plot_st_hub_network()` — the module's hub genes ranked by kME, edges above the 75th percentile.](figures/09_st_hub_network.png){width=100%}
+
+## Spatial Autocorrelation and Correlation
+
+`st_spatial_autocorrelation()` scores every gene with Moran's I or Geary's C.
+It evaluates the whole matrix in one sparse product rather than one **spdep**
+call per gene, using **spdep**'s analytic randomisation moments — the same
+statistic, variance and p-value as `spdep::moran.test(randomisation = TRUE)`,
+not a permutation test. The result columns are `feature`, `statistic`,
+`p_value` and `z_score`.
+
+```{r st-coexpr-spatial}
+autocorr <- st_spatial_autocorrelation(st_niche, method = "moran", k = 6)
+plot_st_moran_ranking(
+  autocorr, top_n = 30,
+  save_path = file.path(out_dir, "plots", "st_moran_ranking.png"))
+plot_st_spatial_autocorrelation(
+  st_niche, feature = autocorr$feature[1],
+  save_path = file.path(out_dir, "plots", "st_spatial_autocorr_topgene.png"))
+
+geary <- st_spatial_autocorrelation(st_niche, method = "geary", k = 6)
+
+write.csv(autocorr, file.path(out_dir, "tables", "st_spatial_autocorrelation.csv"),
+          row.names = FALSE)
+```
+
+![`plot_st_moran_ranking()` — genes ranked by Moran's I. The top of this list is what "spatially variable" means for this section.](figures/09_st_moran_ranking.png){width=100%}
+
+![`plot_st_spatial_autocorrelation()` — the highest-scoring gene mapped on the section.](figures/09_st_spatial_autocorr_topgene.png){width=100%}
+
+For gene pairs, `st_feature_correlation()` gives the ordinary expression
+correlation and `st_spatial_correlation()` gives Lee's L, which asks whether two
+genes are high in the *same neighbourhoods* rather than in the same spots.
+
+```{r st-coexpr-pairs}
+hub_genes <- head(hubs$gene, 10)
+feature_corr <- st_feature_correlation(st_niche, features1 = hub_genes)
+spatial_corr <- st_spatial_correlation(st_niche, features1 = hub_genes, k = 6)
+
+write.csv(feature_corr, file.path(out_dir, "tables", "st_feature_correlation.csv"),
+          row.names = FALSE)
+write.csv(spatial_corr, file.path(out_dir, "tables", "st_spatial_correlation.csv"),
+          row.names = FALSE)
+```
+
+## Over-representation Enrichment
+
+```{r st-enrichment-ora}
+go_result <- st_enrichment_go(st_markers, species = "human", ont = "BP")
+
+plot_st_enrichment_dotplot(
+  go_result, save_path = file.path(out_dir, "plots", "st_go_dotplot.png"))
+plot_st_enrichment_barplot(
+  go_result, save_path = file.path(out_dir, "plots", "st_go_barplot.png"))
+# Enrichment map: terms linked by the overlap coefficient of their gene sets
+# (edges above min_similarity, default 0.2).
+plot_st_emapplot(
+  go_result, top_n = 30,
+  save_path = file.path(out_dir, "plots", "st_go_emapplot.png"))
+# Term-gene bipartite network.
+plot_st_cnetplot(
+  go_result, top_n = 5,
+  save_path = file.path(out_dir, "plots", "st_go_cnetplot.png"))
+
+kegg_result <- st_enrichment_kegg(st_markers, species = "human")
+plot_st_enrichment_dotplot(
+  kegg_result, save_path = file.path(out_dir, "plots", "st_kegg_dotplot.png"))
+
+reactome_result <- st_enrichment_reactome(st_markers, species = "human")
+plot_st_enrichment_dotplot(
+  reactome_result, save_path = file.path(out_dir, "plots", "st_reactome_dotplot.png"))
+
+saveRDS(go_result, file.path(out_dir, "rds", "st_go_enrichment.rds"))
+```
+
+![`plot_st_enrichment_dotplot()` — over-represented GO biological processes.](figures/09_st_go_dotplot.png){width=100%}
+
+![`plot_st_enrichment_barplot()` — the same GO result as a bar chart.](figures/09_st_go_barplot.png){width=100%}
+
+![`plot_st_emapplot()` — enriched terms linked by the overlap coefficient of their gene sets, which collapses a redundant GO list into a few themes.](figures/09_st_go_emapplot.png){width=100%}
+
+![`plot_st_cnetplot()` — the term–gene bipartite network, showing which genes drive which term.](figures/09_st_go_cnetplot.png){width=100%}
+
+![`plot_st_enrichment_dotplot()` on the KEGG result.](figures/09_st_kegg_dotplot.png){width=100%}
+
+![`plot_st_enrichment_dotplot()` on the Reactome result.](figures/09_st_reactome_dotplot.png){width=100%}
+
+## GSEA and GSVA
+
+`st_gsea()` takes a *ranked* named vector of effect sizes. GO, KEGG and Reactome
+are read from the Bioconductor annotation packages through clusterProfiler's own
+GSEA entry points; only `"Hallmark"` goes through **msigdbr**.
+
+GSEA scores a long **signed** ranking, and both ends have to exist. `st_markers`
+was produced with `only_pos = TRUE`, so every fold change in it is positive — a
+ranking with no other end, which drives every gene set into the same tail. A
+one-vs-rest test does not fix that on its own either: a compartment tested
+against a mixture that contains it comes out higher in nearly every gene. So
+rank a contrast between two named compartments — this section's epithelium
+against its stroma, the two largest labels — which is two-sided by construction
+and a question worth asking of a colorectal section.
+
+```{r st-gsea}
+ct      <- sort(table(st_niche$celltype), decreasing = TRUE)
+ident_1 <- names(ct)[1]
+ident_2 <- names(ct)[2]
+
+Seurat::Idents(st_niche) <- "celltype"
+de <- Seurat::FindMarkers(st_niche, ident.1 = ident_1, ident.2 = ident_2,
+                          only.pos = FALSE, logfc.threshold = 0,
+                          min.pct = 0.01, verbose = FALSE)
+
+gene_list <- setNames(de$avg_log2FC, rownames(de))
+gene_list <- sort(gene_list[is.finite(gene_list)], decreasing = TRUE)
+stopifnot(min(gene_list) < 0, max(gene_list) > 0)
+
+gsea <- st_gsea(gene_list, species = "human", gene_sets = "GO_BP")
+plot_st_gsea_curve(
+  gsea, gene_set_id = 1,
+  save_path = file.path(out_dir, "plots", "st_gsea_curve.png"))
+plot_st_ridgeplot(
+  gsea, top_n = 15,
+  save_path = file.path(out_dir, "plots", "st_gsea_ridgeplot.png"))
+```
+
+![`plot_st_gsea_curve()` — the running enrichment score for the top gene set.](figures/09_st_gsea_curve.png){width=100%}
+
+![`plot_st_ridgeplot()` — the distribution of member-gene ranks for the leading gene sets.](figures/09_st_gsea_ridgeplot.png){width=100%}
+
+`st_gsva()` returns a **matrix** of gene sets by spots, not a modified Seurat
+object: a C2 or C5 collection would otherwise add thousands of columns to
+`meta.data`. Copy a single row back onto the object to map one pathway in space.
+
+```{r st-gsva}
+gsva_scores <- st_gsva(st_niche, species = "human", collection = "H")
+
+plot_st_gsva_heatmap(
+  gsva_scores, group_by = st_niche$celltype, top_n = 20,
+  save_path = file.path(out_dir, "plots", "st_gsva_heatmap.png"))
+
+# Store the score under the gene set's own name: these two plots title
+# themselves from the column, and a generic "pathway_score" leaves the reader
+# with no idea which of the 50 Hallmark sets was drawn.
+signature <- rownames(gsva_scores)[1]
+st_niche[[signature]] <- as.numeric(gsva_scores[signature, colnames(st_niche)])
+plot_st_pathway_spatial(
+  st_niche, pathway_score_col = signature,
+  save_path = file.path(out_dir, "plots", "st_pathway_spatial.png"))
+plot_st_pathway_umap(
+  st_niche, pathway_score_col = signature,
+  save_path = file.path(out_dir, "plots", "st_pathway_umap.png"))
+plot_st_pathway_violin(
+  st_niche, t(gsva_scores), group_by = "celltype", top_n = 6,
+  save_path = file.path(out_dir, "plots", "st_pathway_violin.png"))
+
+saveRDS(gsva_scores, file.path(out_dir, "rds", "st_gsva.rds"))
+```
+
+![`plot_st_gsva_heatmap()` — Hallmark pathway scores per cell type.](figures/09_st_gsva_heatmap.png){width=100%}
+
+![`plot_st_pathway_spatial()` — one pathway score mapped on the section.](figures/09_st_pathway_spatial.png){width=100%}
+
+![`plot_st_pathway_umap()` — the same score on the UMAP.](figures/09_st_pathway_umap.png){width=100%}
+
+![`plot_st_pathway_violin()` — pathway scores by cell type.](figures/09_st_pathway_violin.png){width=100%}
+
+## Next Step
+
+Continue with **`v10_st_cnv`**.

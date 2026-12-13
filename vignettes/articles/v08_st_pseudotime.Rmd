@@ -1,0 +1,205 @@
+---
+title: "ST Pseudotime and RNA Velocity"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Pseudotime and RNA Velocity}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_niche` from **`v06_st_niche`** — any clustered and annotated object works;
+this one is used so that the trajectory can be read against the niches later.
+
+```{r load-input}
+st_niche <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+```
+
+Trajectory inference is provided by two external backends:
+
+- **Slingshot** — cluster-based principal curves on PCA by default (`pca` dims 1:10); use UMAP only for visualization if desired
+- **Monocle3** — principal-graph pseudotime on a `cell_data_set` built directly from the Seurat object (requires an explicit root)
+
+Both backends write metadata columns prefixed by `output_prefix` (defaults: `slingshot_*`, `monocle3_*`) and store full results under:
+
+```r
+obj@misc$spaomni$trajectory$slingshot[[output_prefix]]
+obj@misc$spaomni$trajectory$monocle3[[output_prefix]]
+```
+
+`st_pseudotime_slingshot()` and `st_pseudotime_monocle()` are thin wrappers with the default prefixes. Alternatively, use `st_trajectory(method = "slingshot" | "monocle3", ...)`.
+
+## Slingshot
+
+The root is a biological choice, not a default: pick the cluster you believe the
+lineage starts from. Here that is the epithelium — the largest epithelial
+cluster is taken as the start of the tumour lineage, rather than a cluster index
+typed in by hand.
+
+```{r st-trajectory-slingshot}
+slingshot_prefix <- "slingshot"
+
+tb   <- table(st_niche$seurat_clusters, st_niche$celltype)
+epi  <- if ("Epithelial" %in% colnames(tb)) "Epithelial" else colnames(tb)[1]
+root <- names(which.max(tb[, epi]))
+
+st_niche <- st_trajectory_slingshot(
+  st_niche,
+  cluster_col     = "seurat_clusters",
+  reduction       = "pca",
+  dims            = 1:10,
+  start_cluster   = root,
+  output_prefix   = slingshot_prefix,
+  min_cells_per_cluster = 20L,
+  seed            = 123
+)
+
+slingshot_pt_col <- paste0(slingshot_prefix, "_pseudotime")
+stopifnot(slingshot_pt_col %in% colnames(st_niche@meta.data))
+
+traj_genes_slingshot <- st_trajectory_genes(
+  st_niche,
+  pseudotime_col = slingshot_pt_col,
+  method         = "correlation",
+  n_genes        = 100
+)
+head(traj_genes_slingshot[, c("gene", "correlation", "padj")])
+
+plot_st_slingshot_umap(
+  st_niche,
+  output_prefix  = slingshot_prefix,
+  # reduction = NULL (the default) draws in the space the curves were fitted in,
+  # which is the PCA used above -- not the UMAP, where a fitted curve would be
+  # redrawn through a different projection.
+  curve_width    = 0.8,
+  save_path = file.path(out_dir, "plots", "st_slingshot_umap.png")
+)
+plot_st_spatial_pseudotime(
+  st_niche,
+  pseudotime_col = slingshot_pt_col,
+  save_path = file.path(out_dir, "plots", "st_slingshot_spatial_pseudotime.png")
+)
+plot_st_pseudotime_heatmap(
+  st_niche,
+  genes          = head(traj_genes_slingshot$gene, 40),
+  pseudotime_col = slingshot_pt_col,
+  n_bins         = 30,
+  save_path = file.path(out_dir, "plots", "st_pseudotime_heatmap.png")
+)
+plot_st_trajectory_composition(
+  st_niche,
+  pseudotime_col = slingshot_pt_col,
+  group_by       = "celltype",
+  n_bins         = 6,
+  save_path      = file.path(out_dir, "plots", "st_trajectory_composition.png")
+)
+plot_st_trajectory_alluvial(
+  st_niche,
+  pseudotime_col = slingshot_pt_col,
+  group_by       = "celltype",
+  n_bins         = 5,
+  save_path      = file.path(out_dir, "plots", "st_trajectory_alluvial.png")
+)
+```
+
+![`plot_st_slingshot_umap()` — the Slingshot curves in the space the lineages were fitted in (PCA here, since `reduction = "pca"`), spots coloured by pseudotime.](figures/08_st_slingshot_umap.png){width=100%}
+
+![`plot_st_spatial_pseudotime()` — pseudotime mapped onto the section. A trajectory that means something in tissue should lay out as a gradient, not as noise.](figures/08_st_slingshot_spatial_pseudotime.png){width=100%}
+
+![`plot_st_pseudotime_heatmap()` — the genes correlated with pseudotime, spots binned along the trajectory.](figures/08_st_pseudotime_heatmap.png){width=100%}
+
+![`plot_st_trajectory_composition()` — cell-type composition along the trajectory.](figures/08_st_trajectory_composition.png){width=100%}
+
+![`plot_st_trajectory_alluvial()` — how cell types flow between pseudotime bins.](figures/08_st_trajectory_alluvial.png){width=100%}
+
+## Monocle3
+
+Monocle3 requires the `monocle3` package and an explicit root cluster. The Seurat object is converted with monocle3's own `new_cell_data_set()` rather than through `SeuratWrappers`, which needs R >= 4.4 and is not a dependency of SpaOmni.
+
+Existing UMAP/tSNE embeddings are carried into the `cell_data_set`; PCA deliberately is not, so that monocle3 still runs `preprocess_cds()` and fills the auxiliary slots `learn_graph()` needs.
+
+With the default `use_partition = TRUE`, monocle3 learns one principal graph per partition, and cells outside the root's partition are unreachable and receive `NA` pseudotime. `st_trajectory_monocle3()` reports how many cells that is; set `use_partition = FALSE` to learn a single graph over all cells instead.
+
+Give Monocle3 the **same** root as Slingshot: two backends started from different
+cells produce two pseudotimes that cannot be compared, and comparing them is the
+point of running both.
+
+```{r st-trajectory-monocle3}
+monocle3_prefix <- "monocle3"
+
+st_monocle3 <- st_trajectory_monocle3(
+  st_niche,
+  cluster_col   = "seurat_clusters",
+  root_cluster  = root,          # the epithelial root chosen above
+  output_prefix = monocle3_prefix,
+  seed          = 123
+)
+
+monocle3_pt_col <- paste0(monocle3_prefix, "_pseudotime")
+stopifnot(monocle3_pt_col %in% colnames(st_monocle3@meta.data))
+
+traj_genes_monocle3 <- st_trajectory_genes(
+  st_monocle3,
+  pseudotime_col = monocle3_pt_col,
+  method         = "correlation",
+  n_genes        = 100
+)
+head(traj_genes_monocle3[, c("gene", "correlation", "padj")])
+
+plot_st_spatial_pseudotime(
+  st_monocle3,
+  pseudotime_col = monocle3_pt_col,
+  save_path = file.path(out_dir, "plots", "st_monocle3_spatial_pseudotime.png")
+)
+plot_st_pseudotime_heatmap(
+  st_monocle3,
+  genes          = head(traj_genes_monocle3$gene, 40),
+  pseudotime_col = monocle3_pt_col,
+  n_bins         = 30,
+  save_path = file.path(out_dir, "plots", "st_monocle3_pseudotime_heatmap.png")
+)
+
+saveRDS(st_monocle3, file.path(out_dir, "rds", "st_monocle3.rds"))
+```
+
+![The same spatial map from the Monocle3 pseudotime. Two independent methods agreeing on the layout is worth more than either one alone.](figures/08_st_monocle3_spatial_pseudotime.png){width=100%}
+
+![`plot_st_pseudotime_heatmap()` on the Monocle3 pseudotime.](figures/08_st_monocle3_pseudotime_heatmap.png){width=100%}
+
+The composition and alluvial panels are the same functions already shown for
+Slingshot, pointed at `monocle3_pt_col` instead, and monocle3's own principal
+graph can be drawn from the stored `cell_data_set`
+(`st_monocle3@misc$spaomni$trajectory$monocle3[[monocle3_prefix]]$cds` with
+`monocle3::plot_cells()`); only the two figures that differ between the backends
+are reproduced here.
+
+## RNA Velocity
+
+RNA velocity requires measured spliced and unspliced counts, obtained upstream with velocyto or `kb count --workflow lamanno` and imported from a `.loom` file. Run `st_run_scvelo()` with a dataset containing both layers. The function reports missing required layers.
+
+```{r st-velocity, eval=FALSE}
+velocity_result <- st_run_scvelo(
+  st_niche,
+  loom_file = file.path(data_dir, "velocyto.loom"),
+  mode      = "dynamical"
+)
+plot_st_velocity_stream(st_niche, velocity_result,
+                        save_path = file.path(out_dir, "plots", "st_velocity_stream.png"))
+plot_st_latent_time_spatial(st_niche,
+                            save_path = file.path(out_dir, "plots", "st_latent_time_spatial.png"))
+```
+
+```{r save-trajectory}
+saveRDS(st_niche, file.path(out_dir, "rds", "st_trajectory.rds"))
+```
+
+## Next Step
+
+Continue with **`v09_st_coexpression_enrichment`**.

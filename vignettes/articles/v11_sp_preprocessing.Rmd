@@ -1,0 +1,177 @@
+---
+title: "SP Preprocessing"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SP Preprocessing}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+None. This is the first step in the spatial proteomics workflow (`sp_preprocessing` module).
+
+## Overview
+
+The `sp_preprocessing` module loads **cell-level spatial proteomics** data (CODEX / Akoya, IMC, MIBI, etc.) into a Seurat object. Key conventions:
+
+- **Assay-adaptive**: all `sp_*` functions accept `assay = NULL` (default), which uses `Seurat::DefaultAssay(obj)`. Works with `"Protein"`, `"Akoya"`, `"CODEX"`, or any custom assay name.
+- **Expression matrix**: proteins as rows, cells as columns inside Seurat; CSV/matrix inputs use **cells as rows, proteins as columns**.
+- **Coordinates**: stored as `x` and `y` in `obj@meta.data` (auto-detected from `imagecol`/`col`/`x` and `imagerow`/`row`/`y`).
+- **QC columns**: `nCount_<assay>` and `nFeature_<assay>` (e.g. `nCount_Akoya`).
+- **Normalization default**: `arcsinh` with cofactor 5 (standard for antibody panels); `CLR`, `log`, and `zscore` are also supported.
+- **Reductions**: PCA/UMAP are stored under assay-specific names (e.g. `pca_akoya`, `umap_akoya`) so multiple assays can coexist.
+- **Seurat version bridge**: `load_sp_data()` / `sp_filter()` auto-detect outdated FOV structures in old RDS files and run `UpdateSeuratObject()` (or drop invalid images while keeping `x`/`y`), so both old and new Seurat objects work.
+
+## Data Input
+
+The tutorial input is `sp_coad.rds`, containing 22,284 cells and 16 proteins from the SPATCH CODEX subset described in [Example Data](v00_example_data.html). It stores the imported expression values before SpaOmni normalization.
+
+`load_sp_data()` supports CSV/TSV, Seurat RDS, or a pre-loaded matrix. Cell IDs must match across expression, coordinates, and optional metadata (`strict = TRUE` by default).
+
+```{r sp-load}
+# --- Option A: Seurat RDS (e.g. CODEX / Akoya pipeline) ---
+sp_data_dir <- Sys.getenv("SPAOMNI_DATA_DIR", unset = ".")
+
+sp_obj <- load_sp_data(
+  file   = file.path(sp_data_dir, "sp_coad.rds"),
+  format = "seurat",
+  assay  = "Protein"   # sets DefaultAssay; e.g. "Akoya" for an Akoya pipeline
+)
+
+# --- Option B: CSV expression + coordinate file ---
+# sp_obj <- load_sp_data(
+#   file        = file.path(sp_data_dir, "sp_protein_expression.csv"),
+#   coords      = file.path(sp_data_dir, "sp_coordinates.csv"),
+#   cell_id_col = "cell_id",
+#   assay       = "Protein"
+# )
+
+# --- Option C: matrix + coords data.frame ---
+# sp_obj <- load_sp_data(
+#   protein_matrix = protein_matrix,   # rows = cells, cols = proteins
+#   coords         = coord_df,           # must contain x, y; rownames = cell IDs
+#   panel_info     = panel_info,         # optional; stored in obj@misc$panel_info
+#   segmentation   = seg_df,             # optional; e.g. area, perimeter
+#   assay          = "Protein"
+# )
+
+# Legacy alias (same as Option C):
+# sp_obj <- sp_read_data(protein_matrix, coords, panel_info = panel_info)
+```
+
+## Quality Control
+
+`sp_qc()` computes total protein intensity and number of detected proteins per cell. Threshold arguments are for **reporting only**; actual filtering is done in `sp_filter()`.
+
+```{r sp-qc}
+# A 16-plex panel is a handful of channels per cell, so the thresholds are far
+# lower than a transcriptome's: 10 total counts and 3 detected proteins.
+sp_obj <- sp_qc(sp_obj, min_counts = 10, min_proteins = 3)
+```
+
+## Filter Low-Quality Cells
+
+`sp_filter()` removes cells below QC thresholds. Optionally filter by segmentation `area` when available. Keep `sp_obj` as the pre-filter copy for the comparison plot.
+
+```{r sp-filter}
+sp_obj_filtered <- sp_filter(
+  sp_obj,
+  min_counts   = 10,
+  min_proteins = 3
+  # max_counts = 50000, min_area = 50, max_area = 5000  # optional
+)
+
+plot_sp_filter_comparison(sp_obj, sp_obj_filtered,
+                          save_path = file.path(out_dir, "plots",
+                                                "sp_filter_comparison.png"))
+```
+
+![`plot_sp_filter_comparison()` — cell counts and marker distributions before and after filtering.](figures/11_sp_filter_comparison.png){width=100%}
+
+## Normalize
+
+`sp_normalize()` writes the normalized matrix to the assay's `"data"` layer.
+
+```{r sp-normalize}
+# Default: arcsinh transform (cofactor = 5)
+sp_obj_filtered <- sp_normalize(sp_obj_filtered, method = "arcsinh", cofactor = 5)
+
+# Alternatives:
+# sp_obj_filtered <- sp_normalize(sp_obj_filtered, method = "CLR")
+# sp_obj_filtered <- sp_normalize(sp_obj_filtered, method = "log")
+# sp_obj_filtered <- sp_normalize(sp_obj_filtered, method = "zscore")
+# sp_obj_filtered <- sp_normalize(sp_obj_filtered, method = "arcsinh", cofactor = 5, assay = "Akoya")
+```
+
+## Dimensionality Reduction and Clustering
+
+`sp_dimred()` scales protein features, runs PCA and UMAP, then performs graph-based clustering. Reduction names are assay-specific; plotting functions auto-detect them.
+
+```{r sp-dimred}
+# The panel has 16 channels, so there is no room for 30 PCs: npcs is capped at
+# 15 and every one of them is used downstream.
+sp_processed <- sp_dimred(
+  sp_obj_filtered,
+  npcs        = 15,
+  dims        = 1:15,
+  resolution  = 0.6,
+  n_neighbors = 30,
+  seed        = 42
+)
+
+plot_sp_elbow(sp_processed, ndims = 15,
+              save_path = file.path(out_dir, "plots", "sp_elbow.png"))
+plot_sp_pca(sp_processed, group_by = "seurat_clusters",
+            save_path = file.path(out_dir, "plots", "sp_pca.png"))
+plot_sp_umap(sp_processed, group_by = "seurat_clusters", label = TRUE,
+             save_path = file.path(out_dir, "plots", "sp_umap.png"))
+plot_sp_spatial_cluster(sp_processed, group_by = "seurat_clusters",
+                        save_path = file.path(out_dir, "plots",
+                                              "sp_spatial_cluster.png"))
+
+# Save preprocessed object
+saveRDS(sp_processed, file.path(out_dir, "rds", "sp_preprocessed.rds"))
+```
+
+![`plot_sp_elbow()` — variance explained per principal component. A protein panel is tens of features, not thousands, so the elbow arrives much earlier than on transcriptome data.](figures/11_sp_elbow.png){width=100%}
+
+![`plot_sp_pca()` — PC1 against PC2, coloured by cluster.](figures/11_sp_pca.png){width=100%}
+
+![`plot_sp_umap()` — UMAP of the clustered cells.](figures/11_sp_umap.png){width=100%}
+
+![`plot_sp_spatial_cluster()` — the clusters on the section, at single-cell resolution.](figures/11_sp_spatial_cluster.png){width=100%}
+
+## Protein Expression Visualization (optional)
+
+Visualize individual markers in spatial coordinates or as a cluster heatmap.
+
+```{r sp-protein-viz}
+# Name the channels as the panel names them -- "PanCK" is "Pan-Cytokeratin"
+# here, "CD3" is "CD3e". top_n = 16 is the whole panel.
+plot_sp_protein_spatial(
+  sp_processed,
+  features = c("Pan-Cytokeratin", "CD3e", "CD68", "SMA"), ncol = 2,
+  save_path = file.path(out_dir, "plots", "sp_protein_spatial.png"))
+plot_sp_protein_heatmap(
+  sp_processed, group_by = "seurat_clusters", top_n = 16,
+  save_path = file.path(out_dir, "plots", "sp_protein_heatmap.png"))
+```
+
+![`plot_sp_protein_spatial()` — individual protein channels mapped on the section.](figures/11_sp_protein_spatial.png){width=100%}
+
+![`plot_sp_protein_heatmap()` — scaled protein expression per cluster, the whole panel at once.](figures/11_sp_protein_heatmap.png){width=100%}
+
+## Next Step
+
+Continue with **`v12_sp_annotation`**, or reload the preprocessed object:
+
+```{r reload, eval=FALSE}
+sp_processed <- readRDS(file.path(out_dir, "rds", "sp_preprocessed.rds"))
+```

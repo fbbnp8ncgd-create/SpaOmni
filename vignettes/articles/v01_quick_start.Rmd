@@ -1,0 +1,184 @@
+---
+title: "SpaOmni: Quick Start"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SpaOmni: Quick Start}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Overview
+
+**SpaOmni** is an R package for integrated spatial transcriptomics (ST) and spatial proteomics (SP) analysis. It supports:
+
+- **Spatial Transcriptomics (ST)**: preprocessing, annotation, spatial domains, neighborhoods, niches, communication, pseudotime, RNA velocity, co-expression, enrichment, and CNV inference
+- **Spatial Proteomics (SP)**: preprocessing, annotation, spatial domains, niches, and functional enrichment
+- **Multi-omics Integration (MO)**: coordinate registration, joint embedding, joint domain/niche, and cross-platform validation
+
+The tutorials provide workflows and precomputed figures for the COAD example described below. Consult the corresponding prerequisites for functions that require additional packages or data types.
+
+## Installation
+
+```{r install}
+# From GitHub:
+remotes::install_github("fbbnp8ncgd-create/SpaOmni")
+
+# From a source checkout -- run this with the checkout as the working
+# directory, or pass its path instead of ".":
+devtools::install(".")
+
+# Or, to work against the sources without installing:
+devtools::load_all(".")
+```
+
+SpaOmni uses optional packages for specialized analyses. Functions that require an optional package provide installation guidance if it is missing. Check the available packages before starting:
+
+```{r deps}
+backends <- c("CellChat", "monocle3", "slingshot", "BayesSpace", "hdWGCNA",
+              "spacexr", "SPOTlight", "infercnv", "copykat", "GSVA", "SingleR",
+              "clusterProfiler", "ReactomePA", "WGCNA", "dynamicTreeCut",
+              "ComplexHeatmap", "spdep")
+data.frame(package = backends,
+           installed = vapply(backends, requireNamespace, logical(1),
+                              quietly = TRUE),
+           row.names = NULL)
+```
+
+## The example dataset
+
+The tutorials use a spatial subset of the [SPATCH COAD dataset](https://spatch.pku-genomics.org/download) (Ren et al., *Nature Communications*, 2025; [doi:10.1038/s41467-025-64292-3](https://doi.org/10.1038/s41467-025-64292-3)). Xenium 5K and CODEX 16-plex were measured in adjacent tissue sections and cropped to the same spatial window.
+
+| Modality | Platform | Input size | Object |
+|:--|:--|:--|:--|
+| Spatial transcriptomics | Xenium 5K | 30,763 cells × 4,911 genes | `st_coad.rds` |
+| Spatial proteomics | CODEX 16-plex | 22,284 cells × 16 proteins | `sp_coad.rds` |
+
+The ST preprocessing tutorial retains 29,018 cells after further QC; the SP tutorial retains 22,284 cells. Follow the [Example Data tutorial](v00_example_data.html) for the source files, exact crop and data preparation scripts. A shared spatial window does not establish one-to-one cell matching.
+
+Point `SPAOMNI_DATA_DIR` at the directory holding the prepared RDS objects:
+
+```{r data-dir}
+data_dir <- Sys.getenv("SPAOMNI_DATA_DIR", unset = ".")
+```
+
+## Output directory
+
+The vignettes form one pipeline: each writes plots, tables and Seurat objects under `out_dir`, and the next reads them back. Set `SPAOMNI_OUT_DIR` to keep results between sessions; with nothing set, `vignette_setup.R` uses a per-session temporary directory.
+
+```{r output-dir}
+library(SpaOmni)
+out_dir  # created by vignette_setup.R, with plots/ tables/ rds/ underneath
+```
+
+## Vignette modules
+
+Run them in order for a full workflow, or open the module you need.
+
+### Spatial Transcriptomics (ST)
+
+| Step | Vignette | R module | Description |
+|------|----------|----------|-------------|
+| 1 | `v02_st_preprocessing` | `st_preprocessing` | Load data, QC, filter, normalize, dimred |
+| 2 | `v03_st_annotation` | `st_annotation` | DEG, markers, manual / reference annotation, deconvolution |
+| 3 | `v04_st_spatial_domain` | `st_spatial_domain` | Spatial domain identification |
+| 4 | `v05_st_neighborhood` | `st_neighborhood` | Spatial neighbor graph and enrichment |
+| 5 | `v06_st_niche` | `st_niche` | MSGD niche definition and characterization |
+| 6 | `v07_st_communication` | `st_communication` | Ligand-receptor spatial communication |
+| 7 | `v08_st_pseudotime` | `st_pseudotime` | Slingshot / monocle3 trajectory and RNA velocity |
+| 8 | `v09_st_coexpression_enrichment` | `st_coexpression`, `st_enrichment` | WGCNA / hdWGCNA, Moran's I, GO / KEGG / GSEA / GSVA |
+| 9 | `v10_st_cnv` | `st_cnv` | inferCNV / copyKAT and malignancy scoring |
+
+### Spatial Proteomics (SP)
+
+| Step | Vignette | R module | Description |
+|------|----------|----------|-------------|
+| 10 | `v11_sp_preprocessing` | `sp_preprocessing` | Load data, QC, filter, normalize, dimred |
+| 11 | `v12_sp_annotation` | `sp_annotation` | Marker-based cell-type annotation |
+| 12 | `v13_sp_spatial_domain` | `sp_spatial_domain` | Spatial domain identification |
+| 13 | `v14_sp_niche` | `sp_niche` | CCX niche definition and characterization |
+| 14 | `v15_sp_enrichment` | `sp_enrichment` | GO / KEGG / Reactome and pathway scores |
+
+### Multi-omics
+
+| Step | Vignette | R module | Description |
+|------|----------|----------|-------------|
+| 15 | `v16_multiomics_integration` | `multiomics_integration` | ST + SP joint analysis |
+
+## Saving plots
+
+Every `plot_*` function takes an optional `save_path`. With `save_path = NULL` (the default) the plot object is returned and nothing is written.
+
+```{r save-demo}
+# Return the plot object only (default)
+p <- plot_st_umap(st_processed)
+
+# Save to file AND return the plot object
+p <- plot_st_umap(st_processed, save_path = file.path(out_dir, "plots", "st_umap.png"))
+
+# Supported formats: .png, .pdf, .svg, .tiff, .jpg, .eps (chosen by the extension)
+p <- plot_st_umap(st_processed, save_path = file.path(out_dir, "plots", "umap.pdf"))
+
+# Write PDF + SVG next to every PNG for the rest of the session
+spaomni_style(export_formats = c("pdf", "svg"))
+
+# Every returned plot remembers the canvas it was designed for;
+# spaomni_save() re-exports it at exactly that size, in any format
+attr(p, "spaomni_size")
+spaomni_save(p, file.path(out_dir, "plots", "st_umap_again"), formats = c("png", "tiff"))
+```
+
+![`plot_st_umap()` — UMAP embedding of the clustered spots.](figures/02_st_umap.png){width=100%}
+
+Files are written at 300 dpi (`spaomni_style(dpi = )` to change) on an opaque white canvas, at a size each function derives from its content — the tissue's aspect ratio, the number of categories, the width of the legend — so a `.png` drops straight into a manuscript figure and a `.pdf` (fonts embedded) or `.svg` stays vector for a journal's production system.
+
+## Visualization theme
+
+All plots share one house style, matched to the SpaOmni manuscript figures: a low-saturation 40-colour categorical palette ordered so that any prefix stays distinguishable, the ColorBrewer RdBu ramp for centred values (z-scores, fold changes, correlations), a grey-to-wine ramp for one-sided values, thin black panel frames and a single font-size hierarchy. See [Theme, Palette and Figure Export](v17_theme_and_palette.html) for the reference.
+
+```{r theme}
+library(ggplot2)
+
+# Discrete: cluster / cell-type panels
+ggplot(mtcars, aes(wt, mpg, colour = factor(cyl))) +
+  geom_point(size = 2) +
+  scale_color_spaomni() +
+  theme_spaomni()
+
+# Continuous: expression / score panels on a tissue section
+ggplot(mtcars, aes(wt, mpg, colour = qsec)) +
+  geom_point(size = 2) +
+  scale_color_spaomni_c() +
+  theme_spaomni_spatial()
+
+spaomni_colors(8)     # n distinct colours, stable as n grows
+spaomni_gradient(9)   # n steps of the diverging gradient
+```
+
+`make_shared_spaomni_palette()` assigns one colour per level across two objects, and `spaomni_set_colors()` pins those colours for the session, so every ST, SP and multi-omics figure agrees on what "Macrophage" looks like.
+
+```{r shared-palette}
+shared <- make_shared_spaomni_palette(st_obj, sp_obj,
+                                      columns = c("celltype", "sp_cell_type"))
+spaomni_set_colors(shared)
+```
+
+## Known limitations
+
+The following analyses have additional input or software requirements:
+
+- **RNA velocity** (`st_velocity()` and its plots) requires measured *spliced* and *unspliced* count layers. Use a dataset with both layers, for example one processed with velocyto or kallisto|bustools. If a required layer is missing, the function reports it.
+- **SpaGCN domains** (`st_spatial_domain(method = "SpaGCN")`) run a Python model through `reticulate`. Without a configured Python environment carrying `SpaGCN`, the call stops with the missing module names and the reticulate setup to fix it; `method = "BayesSpace"`, `"louvain_spatial"` or `"kmeans_spatial"` are pure R and cover the same task.
+
+SpaOmni does **not** depend on `SeuratWrappers` anywhere. The monocle3 conversion in `v08_st_pseudotime` uses monocle3's own constructor, so the package works on R 4.3 and older.
+
+## Session info
+
+```{r session}
+sessionInfo()
+```

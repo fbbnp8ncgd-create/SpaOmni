@@ -1,0 +1,946 @@
+---
+title: "Figure Gallery (SpaOmni v1.0.0)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Figure Gallery}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+This gallery presents precomputed figures for the SpaOmni v1.0.0 COAD tutorial example. The input objects contain 30,763 ST cells × 4,911 genes and 22,284 SP cells × 16 proteins; after tutorial QC, 29,018 ST cells and 22,284 SP cells are retained. See [Example Data](v00_example_data.html) for provenance and preparation instructions. Each thumbnail links to the full-size image and the corresponding function.
+
+## Spatial transcriptomics (ST)
+
+### ST preprocessing
+
+Tutorial: [v02_st_preprocessing](v02_st_preprocessing.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/02_st_qc_violin.png"><img src="figures/02_st_qc_violin.png" alt="02_st_qc_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_qc_violin.html"><code>plot_st_qc_violin()</code></a><br>02_st_qc_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_qc_scatter.png"><img src="figures/02_st_qc_scatter.png" alt="02_st_qc_scatter" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_qc_scatter.html"><code>plot_st_qc_scatter()</code></a><br>02_st_qc_scatter</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_hvg.png"><img src="figures/02_st_hvg.png" alt="02_st_hvg" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_hvg.html"><code>plot_st_hvg()</code></a><br>02_st_hvg</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_elbow.png"><img src="figures/02_st_elbow.png" alt="02_st_elbow" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_elbow.html"><code>plot_st_elbow()</code></a><br>02_st_elbow</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_pca.png"><img src="figures/02_st_pca.png" alt="02_st_pca" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pca.html"><code>plot_st_pca()</code></a><br>02_st_pca</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_umap.png"><img src="figures/02_st_umap.png" alt="02_st_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_umap.html"><code>plot_st_umap()</code></a><br>02_st_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_tsne.png"><img src="figures/02_st_tsne.png" alt="02_st_tsne" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_tsne.html"><code>plot_st_tsne()</code></a><br>02_st_tsne</figcaption>
+</figure>
+
+<figure>
+<a href="figures/02_st_spatial_cluster.png"><img src="figures/02_st_spatial_cluster.png" alt="02_st_spatial_cluster" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_spatial_cluster.html"><code>plot_st_spatial_cluster()</code></a><br>02_st_spatial_cluster</figcaption>
+</figure>
+
+</div>
+
+### ST annotation and deconvolution
+
+Tutorial: [v03_st_annotation](v03_st_annotation.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/03_st_top5_expr_dotplot.png"><img src="figures/03_st_top5_expr_dotplot.png" alt="03_st_top5_expr_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_marker_dotplot.html"><code>plot_marker_dotplot()</code></a><br>03_st_top5_expr_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_top5_expr_heatmap.png"><img src="figures/03_st_top5_expr_heatmap.png" alt="03_st_top5_expr_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_marker_heatmap.html"><code>plot_marker_heatmap()</code></a><br>03_st_top5_expr_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_top_expr_spatial.png"><img src="figures/03_st_top_expr_spatial.png" alt="03_st_top_expr_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_spatial_markers.html"><code>plot_spatial_markers()</code></a><br>03_st_top_expr_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_umap_by_celltype.png"><img src="figures/03_st_umap_by_celltype.png" alt="03_st_umap_by_celltype" loading="lazy"></a>
+<figcaption><a href="../reference/plot_annotated_umap.html"><code>plot_annotated_umap()</code></a><br>03_st_umap_by_celltype</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_spatial_by_celltype.png"><img src="figures/03_st_spatial_by_celltype.png" alt="03_st_spatial_by_celltype" loading="lazy"></a>
+<figcaption><a href="../reference/plot_spatial_distribution.html"><code>plot_spatial_distribution()</code></a><br>03_st_spatial_by_celltype</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_celltype_proportion.png"><img src="figures/03_st_celltype_proportion.png" alt="03_st_celltype_proportion" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_celltype_proportion.html"><code>plot_st_celltype_proportion()</code></a><br>03_st_celltype_proportion</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_deconv_spatial.png"><img src="figures/03_st_deconv_spatial.png" alt="03_st_deconv_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_deconv_spatial.html"><code>plot_st_deconv_spatial()</code></a><br>03_st_deconv_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/03_st_deconv_scatterpie.png"><img src="figures/03_st_deconv_scatterpie.png" alt="03_st_deconv_scatterpie" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_deconv_scatterpie.html"><code>plot_st_deconv_scatterpie()</code></a><br>03_st_deconv_scatterpie</figcaption>
+</figure>
+
+</div>
+
+### ST spatial domains
+
+Tutorial: [v04_st_spatial_domain](v04_st_spatial_domain.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/04_st_domain_spatial.png"><img src="figures/04_st_domain_spatial.png" alt="04_st_domain_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_spatial.html"><code>plot_st_domain_spatial()</code></a><br>04_st_domain_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_umap.png"><img src="figures/04_st_domain_umap.png" alt="04_st_domain_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_umap.html"><code>plot_st_domain_umap()</code></a><br>04_st_domain_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_area.png"><img src="figures/04_st_domain_area.png" alt="04_st_domain_area" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_area.html"><code>plot_st_domain_area()</code></a><br>04_st_domain_area</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_adjacency.png"><img src="figures/04_st_domain_adjacency.png" alt="04_st_domain_adjacency" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_adjacency.html"><code>plot_st_domain_adjacency()</code></a><br>04_st_domain_adjacency</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_silhouette.png"><img src="figures/04_st_domain_silhouette.png" alt="04_st_domain_silhouette" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_silhouette.html"><code>plot_st_domain_silhouette()</code></a><br>04_st_domain_silhouette</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_resolution_scan.png"><img src="figures/04_st_domain_resolution_scan.png" alt="04_st_domain_resolution_scan" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_resolution_scan.html"><code>plot_st_domain_resolution_scan()</code></a><br>04_st_domain_resolution_scan</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_marker_heatmap.png"><img src="figures/04_st_domain_marker_heatmap.png" alt="04_st_domain_marker_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_marker_heatmap.html"><code>plot_st_domain_marker_heatmap()</code></a><br>04_st_domain_marker_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_dotplot.png"><img src="figures/04_st_domain_dotplot.png" alt="04_st_domain_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_dotplot.html"><code>plot_st_domain_dotplot()</code></a><br>04_st_domain_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_expression.png"><img src="figures/04_st_domain_expression.png" alt="04_st_domain_expression" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_expression.html"><code>plot_st_domain_expression()</code></a><br>04_st_domain_expression</figcaption>
+</figure>
+
+<figure>
+<a href="figures/04_st_domain_spatial_kmeans.png"><img src="figures/04_st_domain_spatial_kmeans.png" alt="04_st_domain_spatial_kmeans" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_domain_spatial.html"><code>plot_st_domain_spatial()</code></a><br>04_st_domain_spatial_kmeans</figcaption>
+</figure>
+
+</div>
+
+### ST neighbourhood statistics
+
+Tutorial: [v05_st_neighborhood](v05_st_neighborhood.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/05_st_neighbor_graph.png"><img src="figures/05_st_neighbor_graph.png" alt="05_st_neighbor_graph" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_neighbor_graph.html"><code>plot_st_neighbor_graph()</code></a><br>05_st_neighbor_graph</figcaption>
+</figure>
+
+<figure>
+<a href="figures/05_st_neighbor_composition_stack.png"><img src="figures/05_st_neighbor_composition_stack.png" alt="05_st_neighbor_composition_stack" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_neighbor_composition_stack.html"><code>plot_st_neighbor_composition_stack()</code></a><br>05_st_neighbor_composition_stack</figcaption>
+</figure>
+
+<figure>
+<a href="figures/05_st_neighbor_composition_heatmap.png"><img src="figures/05_st_neighbor_composition_heatmap.png" alt="05_st_neighbor_composition_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_neighbor_composition_heatmap.html"><code>plot_st_neighbor_composition_heatmap()</code></a><br>05_st_neighbor_composition_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/05_st_neighborhood_enrichment_heatmap.png"><img src="figures/05_st_neighborhood_enrichment_heatmap.png" alt="05_st_neighborhood_enrichment_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_enrichment_heatmap.html"><code>plot_st_enrichment_heatmap()</code></a><br>05_st_neighborhood_enrichment_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/05_st_oe_ratio_heatmap.png"><img src="figures/05_st_oe_ratio_heatmap.png" alt="05_st_oe_ratio_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_oe_ratio_heatmap.html"><code>plot_st_oe_ratio_heatmap()</code></a><br>05_st_oe_ratio_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/05_st_spatial_entropy.png"><img src="figures/05_st_spatial_entropy.png" alt="05_st_spatial_entropy" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_spatial_entropy.html"><code>plot_st_spatial_entropy()</code></a><br>05_st_spatial_entropy</figcaption>
+</figure>
+
+</div>
+
+### ST niches
+
+Tutorial: [v06_st_niche](v06_st_niche.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/06_st_niche_spatial.png"><img src="figures/06_st_niche_spatial.png" alt="06_st_niche_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_spatial.html"><code>plot_st_niche_spatial()</code></a><br>06_st_niche_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_composition.png"><img src="figures/06_st_niche_composition.png" alt="06_st_niche_composition" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_composition.html"><code>plot_st_niche_composition()</code></a><br>06_st_niche_composition</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_alluvial.png"><img src="figures/06_st_niche_alluvial.png" alt="06_st_niche_alluvial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_alluvial.html"><code>plot_st_niche_alluvial()</code></a><br>06_st_niche_alluvial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_domain_compare.png"><img src="figures/06_st_niche_domain_compare.png" alt="06_st_niche_domain_compare" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_domain_compare.html"><code>plot_st_niche_domain_compare()</code></a><br>06_st_niche_domain_compare</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_adjacency.png"><img src="figures/06_st_niche_adjacency.png" alt="06_st_niche_adjacency" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_adjacency_network.html"><code>plot_st_niche_adjacency_network()</code></a><br>06_st_niche_adjacency</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_summary.png"><img src="figures/06_st_niche_summary.png" alt="06_st_niche_summary" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_summary.html"><code>plot_st_niche_summary()</code></a><br>06_st_niche_summary</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_rna_heatmap.png"><img src="figures/06_st_niche_rna_heatmap.png" alt="06_st_niche_rna_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_rna_heatmap.html"><code>plot_st_niche_rna_heatmap()</code></a><br>06_st_niche_rna_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_rna_dotplot.png"><img src="figures/06_st_niche_rna_dotplot.png" alt="06_st_niche_rna_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_rna_dotplot.html"><code>plot_st_niche_rna_dotplot()</code></a><br>06_st_niche_rna_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_rna_spatial.png"><img src="figures/06_st_niche_rna_spatial.png" alt="06_st_niche_rna_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_rna_spatial.html"><code>plot_st_niche_rna_spatial()</code></a><br>06_st_niche_rna_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_rna_volcano.png"><img src="figures/06_st_niche_rna_volcano.png" alt="06_st_niche_rna_volcano" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_rna_volcano.html"><code>plot_st_niche_rna_volcano()</code></a><br>06_st_niche_rna_volcano</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_radar.png"><img src="figures/06_st_niche_radar.png" alt="06_st_niche_radar" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_radar.html"><code>plot_st_niche_radar()</code></a><br>06_st_niche_radar</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_similarity.png"><img src="figures/06_st_niche_similarity.png" alt="06_st_niche_similarity" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_similarity_heatmap.html"><code>plot_st_niche_similarity_heatmap()</code></a><br>06_st_niche_similarity</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_gsva_heatmap.png"><img src="figures/06_st_niche_gsva_heatmap.png" alt="06_st_niche_gsva_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_gsva_heatmap.html"><code>plot_st_niche_gsva_heatmap()</code></a><br>06_st_niche_gsva_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_enrichment_bubble.png"><img src="figures/06_st_niche_enrichment_bubble.png" alt="06_st_niche_enrichment_bubble" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_enrichment_bubble.html"><code>plot_st_niche_enrichment_bubble()</code></a><br>06_st_niche_enrichment_bubble</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_interaction_chord.png"><img src="figures/06_st_niche_interaction_chord.png" alt="06_st_niche_interaction_chord" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_interaction_chord.html"><code>plot_st_niche_interaction_chord()</code></a><br>06_st_niche_interaction_chord</figcaption>
+</figure>
+
+<figure>
+<a href="figures/06_st_niche_lr_bubble.png"><img src="figures/06_st_niche_lr_bubble.png" alt="06_st_niche_lr_bubble" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_niche_lr_bubble.html"><code>plot_st_niche_lr_bubble()</code></a><br>06_st_niche_lr_bubble</figcaption>
+</figure>
+
+</div>
+
+### ST cell-cell communication
+
+Tutorial: [v07_st_communication](v07_st_communication.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/07_st_lr_bubble.png"><img src="figures/07_st_lr_bubble.png" alt="07_st_lr_bubble" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_lr_bubble.html"><code>plot_st_lr_bubble()</code></a><br>07_st_lr_bubble</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_network.png"><img src="figures/07_st_comm_network.png" alt="07_st_comm_network" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_network.html"><code>plot_st_comm_network()</code></a><br>07_st_comm_network</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_chord.png"><img src="figures/07_st_comm_chord.png" alt="07_st_comm_chord" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_chord.html"><code>plot_st_comm_chord()</code></a><br>07_st_comm_chord</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_sender_receiver.png"><img src="figures/07_st_comm_sender_receiver.png" alt="07_st_comm_sender_receiver" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_sender_receiver.html"><code>plot_st_comm_sender_receiver()</code></a><br>07_st_comm_sender_receiver</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_pathway_heatmap.png"><img src="figures/07_st_comm_pathway_heatmap.png" alt="07_st_comm_pathway_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_pathway_heatmap.html"><code>plot_st_comm_pathway_heatmap()</code></a><br>07_st_comm_pathway_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_spatial.png"><img src="figures/07_st_comm_spatial.png" alt="07_st_comm_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_spatial.html"><code>plot_st_comm_spatial()</code></a><br>07_st_comm_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_domain.png"><img src="figures/07_st_comm_domain.png" alt="07_st_comm_domain" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_domain.html"><code>plot_st_comm_domain()</code></a><br>07_st_comm_domain</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_niche.png"><img src="figures/07_st_comm_niche.png" alt="07_st_comm_niche" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_niche.html"><code>plot_st_comm_niche()</code></a><br>07_st_comm_niche</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_comm_distance_decay.png"><img src="figures/07_st_comm_distance_decay.png" alt="07_st_comm_distance_decay" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_comm_distance_decay.html"><code>plot_st_comm_distance_decay()</code></a><br>07_st_comm_distance_decay</figcaption>
+</figure>
+
+<figure>
+<a href="figures/07_st_lr_coexpression.png"><img src="figures/07_st_lr_coexpression.png" alt="07_st_lr_coexpression" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_lr_coexpression.html"><code>plot_st_lr_coexpression()</code></a><br>07_st_lr_coexpression</figcaption>
+</figure>
+
+</div>
+
+### ST trajectories
+
+Tutorial: [v08_st_pseudotime](v08_st_pseudotime.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/08_st_slingshot_umap.png"><img src="figures/08_st_slingshot_umap.png" alt="08_st_slingshot_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_slingshot_umap.html"><code>plot_st_slingshot_umap()</code></a><br>08_st_slingshot_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_slingshot_spatial_pseudotime.png"><img src="figures/08_st_slingshot_spatial_pseudotime.png" alt="08_st_slingshot_spatial_pseudotime" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_spatial_pseudotime.html"><code>plot_st_spatial_pseudotime()</code></a><br>08_st_slingshot_spatial_pseudotime</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_pseudotime_heatmap.png"><img src="figures/08_st_pseudotime_heatmap.png" alt="08_st_pseudotime_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pseudotime_heatmap.html"><code>plot_st_pseudotime_heatmap()</code></a><br>08_st_pseudotime_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_trajectory_composition.png"><img src="figures/08_st_trajectory_composition.png" alt="08_st_trajectory_composition" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_trajectory_composition.html"><code>plot_st_trajectory_composition()</code></a><br>08_st_trajectory_composition</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_trajectory_alluvial.png"><img src="figures/08_st_trajectory_alluvial.png" alt="08_st_trajectory_alluvial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_trajectory_alluvial.html"><code>plot_st_trajectory_alluvial()</code></a><br>08_st_trajectory_alluvial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_monocle3_spatial_pseudotime.png"><img src="figures/08_st_monocle3_spatial_pseudotime.png" alt="08_st_monocle3_spatial_pseudotime" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_spatial_pseudotime.html"><code>plot_st_spatial_pseudotime()</code></a><br>08_st_monocle3_spatial_pseudotime</figcaption>
+</figure>
+
+<figure>
+<a href="figures/08_st_monocle3_pseudotime_heatmap.png"><img src="figures/08_st_monocle3_pseudotime_heatmap.png" alt="08_st_monocle3_pseudotime_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pseudotime_heatmap.html"><code>plot_st_pseudotime_heatmap()</code></a><br>08_st_monocle3_pseudotime_heatmap</figcaption>
+</figure>
+
+</div>
+
+### ST co-expression and enrichment
+
+Tutorial: [v09_st_coexpression_enrichment](v09_st_coexpression_enrichment.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/09_st_gene_dendrogram.png"><img src="figures/09_st_gene_dendrogram.png" alt="09_st_gene_dendrogram" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_gene_dendrogram.html"><code>plot_st_gene_dendrogram()</code></a><br>09_st_gene_dendrogram</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_module_spatial.png"><img src="figures/09_st_module_spatial.png" alt="09_st_module_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_module_spatial.html"><code>plot_st_module_spatial()</code></a><br>09_st_module_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_module_eigengene_umap.png"><img src="figures/09_st_module_eigengene_umap.png" alt="09_st_module_eigengene_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_module_eigengene_umap.html"><code>plot_st_module_eigengene_umap()</code></a><br>09_st_module_eigengene_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_module_niche.png"><img src="figures/09_st_module_niche.png" alt="09_st_module_niche" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_module_niche.html"><code>plot_st_module_niche()</code></a><br>09_st_module_niche</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_module_network.png"><img src="figures/09_st_module_network.png" alt="09_st_module_network" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_module_network.html"><code>plot_st_module_network()</code></a><br>09_st_module_network</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_module_trait_heatmap.png"><img src="figures/09_st_module_trait_heatmap.png" alt="09_st_module_trait_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_module_trait_heatmap.html"><code>plot_st_module_trait_heatmap()</code></a><br>09_st_module_trait_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_hub_network.png"><img src="figures/09_st_hub_network.png" alt="09_st_hub_network" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_hub_network.html"><code>plot_st_hub_network()</code></a><br>09_st_hub_network</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_moran_ranking.png"><img src="figures/09_st_moran_ranking.png" alt="09_st_moran_ranking" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_moran_ranking.html"><code>plot_st_moran_ranking()</code></a><br>09_st_moran_ranking</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_spatial_autocorr_topgene.png"><img src="figures/09_st_spatial_autocorr_topgene.png" alt="09_st_spatial_autocorr_topgene" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_spatial_autocorrelation.html"><code>plot_st_spatial_autocorrelation()</code></a><br>09_st_spatial_autocorr_topgene</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_go_dotplot.png"><img src="figures/09_st_go_dotplot.png" alt="09_st_go_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_enrichment_dotplot.html"><code>plot_st_enrichment_dotplot()</code></a><br>09_st_go_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_go_barplot.png"><img src="figures/09_st_go_barplot.png" alt="09_st_go_barplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_enrichment_barplot.html"><code>plot_st_enrichment_barplot()</code></a><br>09_st_go_barplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_go_emapplot.png"><img src="figures/09_st_go_emapplot.png" alt="09_st_go_emapplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_emapplot.html"><code>plot_st_emapplot()</code></a><br>09_st_go_emapplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_go_cnetplot.png"><img src="figures/09_st_go_cnetplot.png" alt="09_st_go_cnetplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnetplot.html"><code>plot_st_cnetplot()</code></a><br>09_st_go_cnetplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_kegg_dotplot.png"><img src="figures/09_st_kegg_dotplot.png" alt="09_st_kegg_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_enrichment_dotplot.html"><code>plot_st_enrichment_dotplot()</code></a><br>09_st_kegg_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_reactome_dotplot.png"><img src="figures/09_st_reactome_dotplot.png" alt="09_st_reactome_dotplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_enrichment_dotplot.html"><code>plot_st_enrichment_dotplot()</code></a><br>09_st_reactome_dotplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_gsea_curve.png"><img src="figures/09_st_gsea_curve.png" alt="09_st_gsea_curve" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_gsea_curve.html"><code>plot_st_gsea_curve()</code></a><br>09_st_gsea_curve</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_gsea_ridgeplot.png"><img src="figures/09_st_gsea_ridgeplot.png" alt="09_st_gsea_ridgeplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_ridgeplot.html"><code>plot_st_ridgeplot()</code></a><br>09_st_gsea_ridgeplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_gsva_heatmap.png"><img src="figures/09_st_gsva_heatmap.png" alt="09_st_gsva_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_gsva_heatmap.html"><code>plot_st_gsva_heatmap()</code></a><br>09_st_gsva_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_pathway_spatial.png"><img src="figures/09_st_pathway_spatial.png" alt="09_st_pathway_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pathway_spatial.html"><code>plot_st_pathway_spatial()</code></a><br>09_st_pathway_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_pathway_umap.png"><img src="figures/09_st_pathway_umap.png" alt="09_st_pathway_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pathway_umap.html"><code>plot_st_pathway_umap()</code></a><br>09_st_pathway_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/09_st_pathway_violin.png"><img src="figures/09_st_pathway_violin.png" alt="09_st_pathway_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_pathway_violin.html"><code>plot_st_pathway_violin()</code></a><br>09_st_pathway_violin</figcaption>
+</figure>
+
+</div>
+
+### ST CNV and malignancy
+
+Tutorial: [v10_st_cnv](v10_st_cnv.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/10_st_cnv_score_spatial.png"><img src="figures/10_st_cnv_score_spatial.png" alt="10_st_cnv_score_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_score_spatial.html"><code>plot_st_cnv_score_spatial()</code></a><br>10_st_cnv_score_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_spatial.png"><img src="figures/10_st_cnv_spatial.png" alt="10_st_cnv_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_spatial.html"><code>plot_st_cnv_spatial()</code></a><br>10_st_cnv_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_umap.png"><img src="figures/10_st_cnv_umap.png" alt="10_st_cnv_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_umap.html"><code>plot_st_cnv_umap()</code></a><br>10_st_cnv_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_score_boxplot.png"><img src="figures/10_st_cnv_score_boxplot.png" alt="10_st_cnv_score_boxplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_score_boxplot.html"><code>plot_st_cnv_score_boxplot()</code></a><br>10_st_cnv_score_boxplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_burden_violin.png"><img src="figures/10_st_cnv_burden_violin.png" alt="10_st_cnv_burden_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_burden_violin.html"><code>plot_st_cnv_burden_violin()</code></a><br>10_st_cnv_burden_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_malignancy_spatial.png"><img src="figures/10_st_malignancy_spatial.png" alt="10_st_malignancy_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_malignancy_spatial.html"><code>plot_st_malignancy_spatial()</code></a><br>10_st_malignancy_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_malignancy_class.png"><img src="figures/10_st_malignancy_class.png" alt="10_st_malignancy_class" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_malignancy_class.html"><code>plot_st_malignancy_class()</code></a><br>10_st_malignancy_class</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_clone_spatial.png"><img src="figures/10_st_cnv_clone_spatial.png" alt="10_st_cnv_clone_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_clone_spatial.html"><code>plot_st_cnv_clone_spatial()</code></a><br>10_st_cnv_clone_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_clone_tree.png"><img src="figures/10_st_cnv_clone_tree.png" alt="10_st_cnv_clone_tree" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_clone_tree.html"><code>plot_st_cnv_clone_tree()</code></a><br>10_st_cnv_clone_tree</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_association_niche.png"><img src="figures/10_st_cnv_association_niche.png" alt="10_st_cnv_association_niche" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_association.html"><code>plot_st_cnv_association()</code></a><br>10_st_cnv_association_niche</figcaption>
+</figure>
+
+<figure>
+<a href="figures/10_st_cnv_heatmap.png"><img src="figures/10_st_cnv_heatmap.png" alt="10_st_cnv_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_st_cnv_heatmap.html"><code>plot_st_cnv_heatmap()</code></a><br>10_st_cnv_heatmap</figcaption>
+</figure>
+
+</div>
+
+## Spatial proteomics (SP)
+
+### SP preprocessing
+
+Tutorial: [v11_sp_preprocessing](v11_sp_preprocessing.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/11_sp_filter_comparison.png"><img src="figures/11_sp_filter_comparison.png" alt="11_sp_filter_comparison" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_filter_comparison.html"><code>plot_sp_filter_comparison()</code></a><br>11_sp_filter_comparison</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_elbow.png"><img src="figures/11_sp_elbow.png" alt="11_sp_elbow" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_elbow.html"><code>plot_sp_elbow()</code></a><br>11_sp_elbow</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_pca.png"><img src="figures/11_sp_pca.png" alt="11_sp_pca" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_pca.html"><code>plot_sp_pca()</code></a><br>11_sp_pca</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_umap.png"><img src="figures/11_sp_umap.png" alt="11_sp_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_umap.html"><code>plot_sp_umap()</code></a><br>11_sp_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_spatial_cluster.png"><img src="figures/11_sp_spatial_cluster.png" alt="11_sp_spatial_cluster" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_spatial_cluster.html"><code>plot_sp_spatial_cluster()</code></a><br>11_sp_spatial_cluster</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_protein_spatial.png"><img src="figures/11_sp_protein_spatial.png" alt="11_sp_protein_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_protein_spatial.html"><code>plot_sp_protein_spatial()</code></a><br>11_sp_protein_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/11_sp_protein_heatmap.png"><img src="figures/11_sp_protein_heatmap.png" alt="11_sp_protein_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_protein_heatmap.html"><code>plot_sp_protein_heatmap()</code></a><br>11_sp_protein_heatmap</figcaption>
+</figure>
+
+</div>
+
+### SP annotation
+
+Tutorial: [v12_sp_annotation](v12_sp_annotation.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/12_sp_marker_violin.png"><img src="figures/12_sp_marker_violin.png" alt="12_sp_marker_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_marker_violin.html"><code>plot_sp_marker_violin()</code></a><br>12_sp_marker_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_marker_heatmap.png"><img src="figures/12_sp_marker_heatmap.png" alt="12_sp_marker_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_marker_heatmap.html"><code>plot_sp_marker_heatmap()</code></a><br>12_sp_marker_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_protein_expression_spatial.png"><img src="figures/12_sp_protein_expression_spatial.png" alt="12_sp_protein_expression_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_protein_expression_spatial.html"><code>plot_sp_protein_expression_spatial()</code></a><br>12_sp_protein_expression_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_top5_expr_marker_violin.png"><img src="figures/12_sp_top5_expr_marker_violin.png" alt="12_sp_top5_expr_marker_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_marker_violin.html"><code>plot_sp_marker_violin()</code></a><br>12_sp_top5_expr_marker_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_top5_expr_marker_heatmap.png"><img src="figures/12_sp_top5_expr_marker_heatmap.png" alt="12_sp_top5_expr_marker_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_marker_heatmap.html"><code>plot_sp_marker_heatmap()</code></a><br>12_sp_top5_expr_marker_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_top2_expr_protein_spatial.png"><img src="figures/12_sp_top2_expr_protein_spatial.png" alt="12_sp_top2_expr_protein_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_protein_expression_spatial.html"><code>plot_sp_protein_expression_spatial()</code></a><br>12_sp_top2_expr_protein_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_annotation_spatial.png"><img src="figures/12_sp_annotation_spatial.png" alt="12_sp_annotation_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_annotation_spatial.html"><code>plot_sp_annotation_spatial()</code></a><br>12_sp_annotation_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_celltype_proportion.png"><img src="figures/12_sp_celltype_proportion.png" alt="12_sp_celltype_proportion" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_celltype_proportion.html"><code>plot_sp_celltype_proportion()</code></a><br>12_sp_celltype_proportion</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_composition_stack.png"><img src="figures/12_sp_composition_stack.png" alt="12_sp_composition_stack" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_composition_stack.html"><code>plot_sp_composition_stack()</code></a><br>12_sp_composition_stack</figcaption>
+</figure>
+
+<figure>
+<a href="figures/12_sp_annotation_alluvial.png"><img src="figures/12_sp_annotation_alluvial.png" alt="12_sp_annotation_alluvial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_annotation_alluvial.html"><code>plot_sp_annotation_alluvial()</code></a><br>12_sp_annotation_alluvial</figcaption>
+</figure>
+
+</div>
+
+### SP spatial domains
+
+Tutorial: [v13_sp_spatial_domain](v13_sp_spatial_domain.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/13_sp_domain_spatial.png"><img src="figures/13_sp_domain_spatial.png" alt="13_sp_domain_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_spatial.html"><code>plot_sp_domain_spatial()</code></a><br>13_sp_domain_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/13_sp_domain_umap.png"><img src="figures/13_sp_domain_umap.png" alt="13_sp_domain_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_umap.html"><code>plot_sp_domain_umap()</code></a><br>13_sp_domain_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/13_sp_domain_adjacency.png"><img src="figures/13_sp_domain_adjacency.png" alt="13_sp_domain_adjacency" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_adjacency.html"><code>plot_sp_domain_adjacency()</code></a><br>13_sp_domain_adjacency</figcaption>
+</figure>
+
+<figure>
+<a href="figures/13_sp_domain_area.png"><img src="figures/13_sp_domain_area.png" alt="13_sp_domain_area" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_area.html"><code>plot_sp_domain_area()</code></a><br>13_sp_domain_area</figcaption>
+</figure>
+
+<figure>
+<a href="figures/13_sp_domain_boundary.png"><img src="figures/13_sp_domain_boundary.png" alt="13_sp_domain_boundary" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_boundary.html"><code>plot_sp_domain_boundary()</code></a><br>13_sp_domain_boundary</figcaption>
+</figure>
+
+<figure>
+<a href="figures/13_sp_domain_marker_heatmap.png"><img src="figures/13_sp_domain_marker_heatmap.png" alt="13_sp_domain_marker_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_domain_marker_heatmap.html"><code>plot_sp_domain_marker_heatmap()</code></a><br>13_sp_domain_marker_heatmap</figcaption>
+</figure>
+
+</div>
+
+### SP niches
+
+Tutorial: [v14_sp_niche](v14_sp_niche.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/14_sp_niche_spatial.png"><img src="figures/14_sp_niche_spatial.png" alt="14_sp_niche_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_spatial.html"><code>plot_sp_niche_spatial()</code></a><br>14_sp_niche_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_umap.png"><img src="figures/14_sp_niche_umap.png" alt="14_sp_niche_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_umap.html"><code>plot_sp_niche_umap()</code></a><br>14_sp_niche_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_composition.png"><img src="figures/14_sp_niche_composition.png" alt="14_sp_niche_composition" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_composition.html"><code>plot_sp_niche_composition()</code></a><br>14_sp_niche_composition</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_alluvial.png"><img src="figures/14_sp_niche_alluvial.png" alt="14_sp_niche_alluvial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_alluvial.html"><code>plot_sp_niche_alluvial()</code></a><br>14_sp_niche_alluvial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_mixing.png"><img src="figures/14_sp_niche_mixing.png" alt="14_sp_niche_mixing" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_mixing.html"><code>plot_sp_niche_mixing()</code></a><br>14_sp_niche_mixing</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_adjacency.png"><img src="figures/14_sp_niche_adjacency.png" alt="14_sp_niche_adjacency" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_adjacency_network.html"><code>plot_sp_niche_adjacency_network()</code></a><br>14_sp_niche_adjacency</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_protein_heatmap.png"><img src="figures/14_sp_niche_protein_heatmap.png" alt="14_sp_niche_protein_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_protein_heatmap.html"><code>plot_sp_niche_protein_heatmap()</code></a><br>14_sp_niche_protein_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_protein_violin.png"><img src="figures/14_sp_niche_protein_violin.png" alt="14_sp_niche_protein_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_protein_violin.html"><code>plot_sp_niche_protein_violin()</code></a><br>14_sp_niche_protein_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_similarity.png"><img src="figures/14_sp_niche_similarity.png" alt="14_sp_niche_similarity" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_similarity_heatmap.html"><code>plot_sp_niche_similarity_heatmap()</code></a><br>14_sp_niche_similarity</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_pathway_heatmap.png"><img src="figures/14_sp_niche_pathway_heatmap.png" alt="14_sp_niche_pathway_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_pathway_heatmap.html"><code>plot_sp_niche_pathway_heatmap()</code></a><br>14_sp_niche_pathway_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/14_sp_niche_state_heatmap.png"><img src="figures/14_sp_niche_state_heatmap.png" alt="14_sp_niche_state_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_niche_state_heatmap.html"><code>plot_sp_niche_state_heatmap()</code></a><br>14_sp_niche_state_heatmap</figcaption>
+</figure>
+
+</div>
+
+### SP enrichment and pathway scores
+
+Tutorial: [v15_sp_enrichment](v15_sp_enrichment.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/15_sp_go_barplot.png"><img src="figures/15_sp_go_barplot.png" alt="15_sp_go_barplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_enrichment_barplot.html"><code>plot_sp_enrichment_barplot()</code></a><br>15_sp_go_barplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/15_sp_kegg_barplot.png"><img src="figures/15_sp_kegg_barplot.png" alt="15_sp_kegg_barplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_enrichment_barplot.html"><code>plot_sp_enrichment_barplot()</code></a><br>15_sp_kegg_barplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/15_sp_reactome_barplot.png"><img src="figures/15_sp_reactome_barplot.png" alt="15_sp_reactome_barplot" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_enrichment_barplot.html"><code>plot_sp_enrichment_barplot()</code></a><br>15_sp_reactome_barplot</figcaption>
+</figure>
+
+<figure>
+<a href="figures/15_sp_pathway_spatial.png"><img src="figures/15_sp_pathway_spatial.png" alt="15_sp_pathway_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_pathway_spatial.html"><code>plot_sp_pathway_spatial()</code></a><br>15_sp_pathway_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/15_sp_pathway_heatmap.png"><img src="figures/15_sp_pathway_heatmap.png" alt="15_sp_pathway_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_pathway_heatmap.html"><code>plot_sp_pathway_heatmap()</code></a><br>15_sp_pathway_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/15_sp_pathway_violin.png"><img src="figures/15_sp_pathway_violin.png" alt="15_sp_pathway_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_sp_pathway_violin.html"><code>plot_sp_pathway_violin()</code></a><br>15_sp_pathway_violin</figcaption>
+</figure>
+
+</div>
+
+## ST + SP integration (MO)
+
+### ST + SP integration
+
+Tutorial: [v16_multiomics_integration](v16_multiomics_integration.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/16_mo_registration.png"><img src="figures/16_mo_registration.png" alt="16_mo_registration" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_registration.html"><code>plot_mo_registration()</code></a><br>16_mo_registration</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_correlation_scatter.png"><img src="figures/16_mo_correlation_scatter.png" alt="16_mo_correlation_scatter" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_correlation_scatter.html"><code>plot_mo_correlation_scatter()</code></a><br>16_mo_correlation_scatter</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_correlation_heatmap.png"><img src="figures/16_mo_correlation_heatmap.png" alt="16_mo_correlation_heatmap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_correlation_heatmap.html"><code>plot_mo_correlation_heatmap()</code></a><br>16_mo_correlation_heatmap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_marker_spatial_compare.png"><img src="figures/16_mo_marker_spatial_compare.png" alt="16_mo_marker_spatial_compare" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_marker_spatial_compare.html"><code>plot_mo_marker_spatial_compare()</code></a><br>16_mo_marker_spatial_compare</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_paired_violin.png"><img src="figures/16_mo_paired_violin.png" alt="16_mo_paired_violin" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_paired_violin.html"><code>plot_mo_paired_violin()</code></a><br>16_mo_paired_violin</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_joint_umap.png"><img src="figures/16_mo_joint_umap.png" alt="16_mo_joint_umap" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_joint_umap.html"><code>plot_mo_joint_umap()</code></a><br>16_mo_joint_umap</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_joint_domain_spatial.png"><img src="figures/16_mo_joint_domain_spatial.png" alt="16_mo_joint_domain_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_joint_domain_spatial.html"><code>plot_mo_joint_domain_spatial()</code></a><br>16_mo_joint_domain_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_joint_niche_spatial.png"><img src="figures/16_mo_joint_niche_spatial.png" alt="16_mo_joint_niche_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_joint_niche_spatial.html"><code>plot_mo_joint_niche_spatial()</code></a><br>16_mo_joint_niche_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_niche_correspondence.png"><img src="figures/16_mo_niche_correspondence.png" alt="16_mo_niche_correspondence" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_niche_correspondence.html"><code>plot_mo_niche_correspondence()</code></a><br>16_mo_niche_correspondence</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_domain_correspondence.png"><img src="figures/16_mo_domain_correspondence.png" alt="16_mo_domain_correspondence" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_domain_correspondence.html"><code>plot_mo_domain_correspondence()</code></a><br>16_mo_domain_correspondence</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_alluvial.png"><img src="figures/16_mo_alluvial.png" alt="16_mo_alluvial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_alluvial.html"><code>plot_mo_alluvial()</code></a><br>16_mo_alluvial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_chord.png"><img src="figures/16_mo_chord.png" alt="16_mo_chord" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_chord.html"><code>plot_mo_chord()</code></a><br>16_mo_chord</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_consistency_spatial.png"><img src="figures/16_mo_consistency_spatial.png" alt="16_mo_consistency_spatial" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_consistency_spatial.html"><code>plot_mo_consistency_spatial()</code></a><br>16_mo_consistency_spatial</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_summary.png"><img src="figures/16_mo_summary.png" alt="16_mo_summary" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_summary.html"><code>plot_mo_summary()</code></a><br>16_mo_summary</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_radar.png"><img src="figures/16_mo_radar.png" alt="16_mo_radar" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_radar.html"><code>plot_mo_radar()</code></a><br>16_mo_radar</figcaption>
+</figure>
+
+<figure>
+<a href="figures/16_mo_pathway_compare.png"><img src="figures/16_mo_pathway_compare.png" alt="16_mo_pathway_compare" loading="lazy"></a>
+<figcaption><a href="../reference/plot_mo_pathway_compare.html"><code>plot_mo_pathway_compare()</code></a><br>16_mo_pathway_compare</figcaption>
+</figure>
+
+</div>
+
+## Theme and palette
+
+Tutorial: [v17_theme_and_palette](v17_theme_and_palette.html)
+
+<div class="spaomni-gallery">
+
+<figure>
+<a href="figures/17_scale_color_spaomni.png"><img src="figures/17_scale_color_spaomni.png" alt="17_scale_color_spaomni.png" loading="lazy"></a>
+<figcaption>17_scale_color_spaomni</figcaption>
+</figure>
+
+<figure>
+<a href="figures/17_scale_color_spaomni_c.png"><img src="figures/17_scale_color_spaomni_c.png" alt="17_scale_color_spaomni_c.png" loading="lazy"></a>
+<figcaption>17_scale_color_spaomni_c</figcaption>
+</figure>
+
+<figure>
+<a href="figures/17_scale_fill_spaomni.png"><img src="figures/17_scale_fill_spaomni.png" alt="17_scale_fill_spaomni.png" loading="lazy"></a>
+<figcaption>17_scale_fill_spaomni</figcaption>
+</figure>
+
+<figure>
+<a href="figures/17_scale_fill_spaomni_c.png"><img src="figures/17_scale_fill_spaomni_c.png" alt="17_scale_fill_spaomni_c.png" loading="lazy"></a>
+<figcaption>17_scale_fill_spaomni_c</figcaption>
+</figure>
+
+<figure>
+<a href="figures/17_style_reference.png"><img src="figures/17_style_reference.png" alt="17_style_reference.png" loading="lazy"></a>
+<figcaption>17_style_reference</figcaption>
+</figure>
+
+<figure>
+<a href="figures/17_theme_spaomni_traj.png"><img src="figures/17_theme_spaomni_traj.png" alt="17_theme_spaomni_traj.png" loading="lazy"></a>
+<figcaption>17_theme_spaomni_traj</figcaption>
+</figure>
+
+</div>
+
+<style>
+.spaomni-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:8px 0 18px}
+.spaomni-gallery figure{margin:0;border:1px solid #e3e3e3;border-radius:4px;padding:6px;background:#fff}
+.spaomni-gallery img{width:100%;height:190px;object-fit:contain}
+.spaomni-gallery figcaption{font-size:12px;line-height:1.35;margin-top:4px;color:#444;word-break:break-all}
+</style>

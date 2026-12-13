@@ -1,0 +1,107 @@
+---
+title: "ST Neighborhood Analysis"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Neighborhood Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_domain` from **`v04_st_spatial_domain`**, carrying the `celltype` labels
+assigned in **`v03_st_annotation`**.
+
+```{r load-input}
+st_domain <- readRDS(file.path(out_dir, "rds", "st_domain.rds"))
+```
+
+This chapter builds a spatial neighbour graph and quantifies local cell-type
+composition, enrichment and interaction patterns on top of it.
+
+## Spatial Network and Composition
+
+```{r st-neighborhood}
+# 1) Build a spatial kNN network. method = "radius" uses a distance cutoff
+#    instead, derived from the median nearest-neighbour spacing.
+st_domain <- st_build_spatial_network(st_domain, method = "knn", k = 6)
+plot_st_neighbor_graph(
+  st_domain, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_neighbor_graph.png")
+)
+
+# 2) Neighborhood composition: for each spot, the cell-type make-up of its
+#    neighbours.
+st_domain <- st_neighborhood_composition(st_domain, group_by = "celltype")
+plot_st_neighbor_composition_stack(
+  st_domain, group_by = "celltype", cluster_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_neighbor_composition_stack.png")
+)
+plot_st_neighbor_composition_heatmap(
+  st_domain, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_neighbor_composition_heatmap.png")
+)
+```
+
+![`plot_st_neighbor_graph()` — the spatial neighbour graph drawn on the section. Every neighbourhood statistic in this chapter is computed on these edges, so this is the figure that shows what "neighbour" means here.](figures/05_st_neighbor_graph.png){width=100%}
+
+![`plot_st_neighbor_composition()` — the cell-type composition of each type's neighbourhood, as stacked bars.](figures/05_st_neighbor_composition_stack.png){width=100%}
+
+![The same composition as a heatmap: rows are the centre type, columns the neighbour type.](figures/05_st_neighbor_composition_heatmap.png){width=100%}
+
+## Enrichment and Interactions
+
+```{r st-neighborhood-enrichment}
+# 3) Permutation-based neighborhood enrichment. n_perm trades runtime for
+#    p-value resolution: 200 permutations (used for the figure below) rank the
+#    pairs reliably; raise it to 1000 when the p-values themselves are reported.
+st_domain <- st_neighborhood_enrichment(
+  st_domain, group_by = "celltype", n_perm = 200
+)
+plot_st_enrichment_heatmap(
+  st_domain,
+  save_path = file.path(out_dir, "plots", "st_neighborhood_enrichment_heatmap.png")
+)
+
+# 4) Cell-cell interaction frequencies (observed / expected)
+st_domain <- st_neighborhood_interaction(st_domain, group_by = "celltype")
+plot_st_oe_ratio_heatmap(
+  st_domain,
+  save_path = file.path(out_dir, "plots", "st_oe_ratio_heatmap.png")
+)
+
+# 5) Local mixing: Shannon entropy of each spot's neighbourhood composition.
+plot_st_spatial_entropy(
+  st_domain, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_spatial_entropy.png")
+)
+```
+
+![`plot_st_neighborhood_enrichment()` — permutation z-scores for each pair. Positive means the two types are adjacent more often than a random relabelling of the same section would give.](figures/05_st_neighborhood_enrichment_heatmap.png){width=100%}
+
+![`plot_st_oe_ratio_heatmap()` — observed-over-expected adjacency. The same question as the z-score above expressed as a ratio, which does not depend on how many spots the section has.](figures/05_st_oe_ratio_heatmap.png){width=100%}
+
+![`plot_st_spatial_entropy()` — per-spot neighbourhood entropy. Low entropy marks the interior of a homogeneous compartment, high entropy marks interfaces.](figures/05_st_spatial_entropy.png){width=100%}
+
+## Outputs
+
+The result tables live in `@misc`; the metadata columns stay on the object.
+
+```{r st-neighborhood-save}
+write.csv(as.data.frame(st_domain@misc$enrichment_result$enrichment_score),
+          file.path(out_dir, "tables", "st_neighborhood_enrichment_zscore.csv"))
+write.csv(as.data.frame(st_domain@misc$interaction_result$oe_ratio),
+          file.path(out_dir, "tables", "st_neighborhood_oe_ratio.csv"))
+
+saveRDS(st_domain, file.path(out_dir, "rds", "st_neighborhood.rds"))
+```
+
+## Next Step
+
+Continue with **`v06_st_niche`**.

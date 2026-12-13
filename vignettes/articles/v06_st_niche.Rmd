@@ -1,0 +1,241 @@
+---
+title: "ST Niche Analysis"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Niche Analysis}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_neighborhood` from **`v05_st_neighborhood`** — it carries `celltype` and
+`spatial_domain`.
+
+```{r load-input}
+st_neighborhood <- readRDS(file.path(out_dir, "rds", "st_neighborhood.rds"))
+```
+
+## Define Niches
+
+`st_define_niche()` implements **Multi-Scale Graph Diffusion (MSGD)** to identify spatial niches by jointly modeling local cell-type composition and continuous transcriptional features. The two feature channels are independently diffused over a spatial k-nearest-neighbor (kNN) graph at multiple diffusion scales, followed by feature standardization, weighted fusion, optional dimensionality reduction, and clustering.
+
+The `scales` parameter specifies the number of diffusion steps rather than physical neighborhood radii. This multi-scale representation enables MSGD to capture local cellular organization while distinguishing transcriptionally distinct microenvironments with similar cell-type compositions. The relative contribution of the two channels is controlled by `comp_weight`, and the transcriptional channel can be disabled by setting `use_expression = FALSE`.
+
+The function writes `spatial_niche`, `niche_confidence` and `niche_interface` into the metadata.
+
+```{r st-niche}
+st_niche <- st_define_niche(
+  st_neighborhood,
+  group_by       = "celltype",
+  k              = 15,
+  n_niches       = 8,
+  scales         = c(1, 3, 6),
+  comp_weight    = 0.3,
+  use_expression = TRUE,
+  method         = "kmeans",
+  seed           = 42
+)
+table(st_niche$spatial_niche)
+```
+
+`method = "leiden"` chooses the number of niches from the graph instead of
+taking `n_niches` as given:
+
+```{r st-niche-leiden, eval=FALSE}
+st_niche <- st_define_niche(st_neighborhood, group_by = "celltype",
+                                   k = 15, method = "leiden",
+                                   resolution = 0.1, seed = 42)
+```
+
+## Core Visualisations
+
+```{r st-niche-plots}
+plot_st_niche_spatial(
+  st_niche, save_path = file.path(out_dir, "plots", "st_niche_spatial.png"))
+plot_st_niche_composition(
+  st_niche, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_niche_composition.png"))
+plot_st_niche_alluvial(
+  st_niche, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_niche_alluvial.png"))
+# Niches against the domains from 04: a niche is a composition, a domain is a
+# region, and the two do not have to agree.
+plot_st_niche_domain_compare(
+  st_niche, save_path = file.path(out_dir, "plots", "st_niche_domain_compare.png"))
+plot_st_niche_adjacency_network(
+  st_niche, save_path = file.path(out_dir, "plots", "st_niche_adjacency.png"))
+plot_st_niche_summary(
+  st_niche, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_niche_summary.png"))
+```
+
+![`plot_st_niche_spatial()` — the niches on the section. A niche is a recurrent neighbourhood composition, so the same niche can appear in several unconnected places.](figures/06_st_niche_spatial.png){width=100%}
+
+![`plot_st_niche_composition()` — the cell-type mixture that defines each niche. This is the figure that gives a niche its name.](figures/06_st_niche_composition.png){width=100%}
+
+![`plot_st_niche_alluvial()` — how cell types distribute across niches.](figures/06_st_niche_alluvial.png){width=100%}
+
+![`plot_st_niche_domain_compare()` — niches beside spatial domains. Domains are contiguous regions; niches are compositional. Where they disagree is where the tissue has repeating micro-structure inside one anatomical region.](figures/06_st_niche_domain_compare.png){width=100%}
+
+![`plot_st_niche_adjacency()` — which niches border which.](figures/06_st_niche_adjacency.png){width=100%}
+
+![`plot_st_niche_summary()` — size, composition and spatial spread of each niche in one panel.](figures/06_st_niche_summary.png){width=100%}
+
+## Niche Markers
+
+`st_niche_markers()` is a `FindAllMarkers()` pass over the niche labels, which
+takes ~20 minutes on a 29k-spot section. `top_n` only truncates that same
+result, so compute it once at a generous `top_n` and subset — calling it twice
+at different depths pays for the differential expression twice.
+
+```{r st-niche-markers}
+niche_markers_all <- st_niche_markers(st_niche, niche_col = "spatial_niche",
+                                      top_n = 200)
+niche_markers <- do.call(rbind, lapply(
+  split(niche_markers_all, niche_markers_all$cluster),
+  function(d) head(d[order(-d$avg_log2FC), , drop = FALSE], 10)))
+
+write.csv(niche_markers, file.path(out_dir, "tables", "st_niche_markers.csv"),
+          row.names = FALSE)
+```
+
+```{r st-niche-marker-plots}
+# Take top markers from every niche (not head(gene, k), which follows table
+# order and can leave most niches without any genes on the panel).
+top_per_niche <- function(df, n) {
+  cl <- unique(as.character(df$cluster))
+  o <- order(suppressWarnings(as.integer(sub("^.*?(\\d+)$", "\\1", cl))), cl)
+  unique(unlist(lapply(cl[o], function(c) {
+    d <- df[as.character(df$cluster) == c, , drop = FALSE]
+    head(d$gene[order(-d$avg_log2FC)], n)
+  }), use.names = FALSE))
+}
+
+plot_st_niche_rna_heatmap(
+  st_niche, niche_markers, top_n = 5,
+  save_path = file.path(out_dir, "plots", "st_niche_rna_heatmap.png"))
+
+plot_st_niche_rna_dotplot(
+  st_niche, features = top_per_niche(niche_markers, 3),
+  save_path = file.path(out_dir, "plots", "st_niche_rna_dotplot.png"))
+plot_st_niche_rna_spatial(
+  st_niche, features = top_per_niche(niche_markers, 1), ncol = 2,
+  save_path = file.path(out_dir, "plots", "st_niche_rna_spatial.png"))
+```
+
+![`plot_st_niche_rna_heatmap()` — scaled expression of the genes that separate the niches.](figures/06_st_niche_rna_heatmap.png){width=100%}
+
+![`plot_st_niche_rna_dotplot()` — the niche marker genes as a dot plot.](figures/06_st_niche_rna_dotplot.png){width=100%}
+
+![`plot_st_niche_rna_spatial()` — a niche marker mapped on the section, next to the niche itself.](figures/06_st_niche_rna_spatial.png){width=100%}
+
+A volcano needs the whole tested gene set, not the marker table. The defaults of
+`st_niche_markers()` are one-sided (`only_pos = TRUE`) and fold-change filtered,
+so feeding it the markers computed above puts every point above the significance
+line and none below it, and pushes both dashed thresholds outside the axis range.
+Run the test again without those filters for this one figure.
+
+```{r st-niche-volcano}
+niche_de <- st_niche_markers(st_niche, niche_col = "spatial_niche",
+                             top_n = NULL, only_pos = FALSE,
+                             logfc_threshold = 0, min_pct = 0.01,
+                             return_thresh = 1)
+
+niche_id <- sort(unique(as.character(niche_de$cluster)))[1]
+plot_st_niche_rna_volcano(
+  niche_de, niche_id = niche_id,
+  save_path = file.path(out_dir, "plots", "st_niche_rna_volcano.png"))
+```
+
+![`plot_st_niche_rna_volcano()` — differential expression of one niche against the rest, both directions tested.](figures/06_st_niche_rna_volcano.png){width=100%}
+
+For the radar, give each niche **its own** top marker as an axis. Taking the
+first rows of the table instead hands several axes to whichever niche has the
+strongest markers, and the chart then describes that one niche.
+
+```{r st-niche-radar}
+radar_features <- unique(vapply(
+  split(niche_markers_all, niche_markers_all$cluster),
+  function(d) as.character(d$gene[which.max(d$avg_log2FC)]),
+  character(1)))
+
+plot_st_niche_radar(
+  st_niche, features = radar_features,
+  save_path = file.path(out_dir, "plots", "st_niche_radar.png"))
+```
+
+![`plot_st_niche_radar()` — each niche's composition as a radar profile, which makes two niches that differ in one component easy to tell apart.](figures/06_st_niche_radar.png){width=100%}
+
+## Niche Similarity and Pathways
+
+```{r st-niche-similarity}
+niche_similarity <- st_niche_similarity(st_niche, group_by = "celltype")
+plot_st_niche_similarity_heatmap(
+  niche_similarity,
+  save_path = file.path(out_dir, "plots", "st_niche_similarity.png"))
+```
+
+![`plot_st_niche_similarity()` — pairwise similarity between niches. Two niches at the top of this matrix are candidates for merging.](figures/06_st_niche_similarity.png){width=100%}
+
+`st_niche_pathway()` derives its signatures with its own `st_niche_markers()`
+call when `gene_sets` is not supplied — another full differential-expression
+pass per invocation. Reuse the markers already computed above.
+
+```{r st-niche-pathways}
+niche_sigs <- setNames(
+  lapply(split(niche_markers_all, niche_markers_all$cluster),
+         function(d) as.character(head(d[order(-d$avg_log2FC), "gene"], 25))),
+  paste0("Sig_", levels(as.factor(niche_markers_all$cluster))))
+
+niche_pathways <- st_niche_pathway(st_niche, niche_col = "spatial_niche",
+                                   pathway_db = "GSVA", gene_sets = niche_sigs)
+plot_st_niche_gsva_heatmap(
+  niche_pathways,
+  save_path = file.path(out_dir, "plots", "st_niche_gsva_heatmap.png"))
+
+# GO over-representation of the same signatures, trimmed to the top 10 genes.
+niche_enrich <- st_niche_pathway(
+  st_niche, niche_col = "spatial_niche", pathway_db = "GO",
+  gene_sets = lapply(niche_sigs, head, 10))
+plot_st_niche_enrichment_bubble(
+  niche_enrich,
+  save_path = file.path(out_dir, "plots", "st_niche_enrichment_bubble.png"))
+```
+
+![`plot_st_niche_gsva_heatmap()` — pathway activity per niche, scored by GSVA.](figures/06_st_niche_gsva_heatmap.png){width=100%}
+
+![`plot_st_niche_enrichment_bubble()` — enriched terms per niche.](figures/06_st_niche_enrichment_bubble.png){width=100%}
+
+## Niche-Level Interactions
+
+```{r st-niche-interaction}
+niche_interactions <- st_niche_interaction(st_niche, method = "simple",
+                                           group_by = "celltype")
+plot_st_niche_interaction_chord(
+  niche_interactions,
+  save_path = file.path(out_dir, "plots", "st_niche_interaction_chord.png"))
+plot_st_niche_lr_bubble(
+  niche_interactions,
+  save_path = file.path(out_dir, "plots", "st_niche_lr_bubble.png"))
+```
+
+![`plot_st_niche_interaction_chord()` — inferred interaction strength between niches.](figures/06_st_niche_interaction_chord.png){width=100%}
+
+![`plot_st_niche_lr_bubble()` — ligand–receptor pairs by niche.](figures/06_st_niche_lr_bubble.png){width=100%}
+
+```{r st-niche-save}
+saveRDS(niche_pathways, file.path(out_dir, "rds", "st_niche_pathways.rds"))
+saveRDS(niche_interactions, file.path(out_dir, "rds", "st_niche_interactions.rds"))
+saveRDS(st_niche, file.path(out_dir, "rds", "st_niche.rds"))
+```
+
+## Next Step
+
+Continue with **`v07_st_communication`**.

@@ -1,0 +1,119 @@
+---
+title: "SP Functional Enrichment"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SP Functional Enrichment}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+- `sp_niche` from **`v14_sp_niche`**
+- `sp_markers`, the protein DEG table from **`v11_sp_preprocessing`**
+
+```{r load-input}
+sp_obj <- readRDS(file.path(out_dir, "rds", "sp_niche.rds"))
+sp_markers <- read.csv(file.path(out_dir, "tables", "sp_markers.csv"),
+                       stringsAsFactors = FALSE)
+```
+
+## GO / KEGG / Reactome Enrichment
+
+Over-representation testing is defined on genes, so the antibody names are
+mapped to Entrez IDs first — `sp_enrichment_*()` does this internally and
+reports how many of the panel it could map. A 16-plex panel is a very small
+query set; treat the result as a description of what the panel covers rather
+than as a discovery.
+
+```{r sp-enrichment}
+protein_list <- unique(sp_markers$gene[sp_markers$p_val_adj < 0.05])
+protein_list
+
+go_result       <- sp_enrichment_go(protein_list, species = "human")
+kegg_result     <- sp_enrichment_kegg(protein_list, species = "human")
+reactome_result <- sp_enrichment_reactome(protein_list, species = "human")
+
+plot_sp_enrichment_barplot(
+  go_result, save_path = file.path(out_dir, "plots", "sp_go_barplot.png"))
+plot_sp_enrichment_barplot(
+  kegg_result, save_path = file.path(out_dir, "plots", "sp_kegg_barplot.png"))
+plot_sp_enrichment_barplot(
+  reactome_result, save_path = file.path(out_dir, "plots", "sp_reactome_barplot.png"))
+```
+
+![`plot_sp_enrichment_barplot()` — GO terms over-represented among the panel's cluster markers. A targeted panel is a biased background, so read these as descriptive rather than as a hypothesis test.](figures/15_sp_go_barplot.png){width=100%}
+
+![The same, for KEGG.](figures/15_sp_kegg_barplot.png){width=100%}
+
+![The same, for Reactome.](figures/15_sp_reactome_barplot.png){width=100%}
+
+`sp_enrichment_kegg()` specifies the identifier type for the conversion of KEGG identifiers to gene symbols. If this conversion is unavailable, the enrichment results retain their original identifiers.
+
+## Pathway Scoring on the Spatial Object
+
+`sp_pathway_score()` without `gene_sets` falls back to a generic panel written
+for transcriptomes, and most of those sets share no protein with a 16-plex
+antibody panel — the function warns and drops them. Define the signatures in the
+names the panel actually uses.
+
+```{r sp-pathway-score}
+panel_sets <- list(
+  T_cell        = c("CD3e", "CD4", "CD8"),
+  Cytotoxic     = c("CD8", "CD56"),
+  Treg          = c("FOXP3", "CD4"),
+  B_cell        = "CD20",
+  Myeloid       = c("CD68", "CD163", "CD11c"),
+  Neutrophil    = "MPO",
+  Epithelial    = "Pan-Cytokeratin",
+  Stromal       = c("SMA", "CD34"),
+  Antigen_pres  = c("HLA-A", "HLA-DR"),
+  Immunosuppr   = c("IDO1", "CD163", "FOXP3")
+)
+
+pathway_scores <- sp_pathway_score(sp_obj, gene_sets = panel_sets,
+                                   method = "mean")
+dim(pathway_scores)
+```
+
+`method = "zscore"` standardises each protein across cells before averaging, so
+a programme is not dominated by whichever antibody was brightest. `"mean"` keeps
+the scores on the intensity scale and is the right choice when the panel has
+already been normalised.
+
+```{r sp-pathway-plots}
+pathway_col <- colnames(pathway_scores)[1]
+sp_obj[[pathway_col]] <- pathway_scores[, 1]
+
+plot_sp_pathway_spatial(sp_obj, pathway_score_col = pathway_col,
+                        save_path = file.path(out_dir, "plots", "sp_pathway_spatial.png"))
+plot_sp_pathway_heatmap(pathway_scores, group_by = sp_obj$sp_cell_type,
+                        save_path = file.path(out_dir, "plots", "sp_pathway_heatmap.png"))
+plot_sp_pathway_violin(sp_obj, pathway_scores, group_by = "sp_cell_type",
+                       save_path = file.path(out_dir, "plots", "sp_pathway_violin.png"))
+```
+
+![`plot_sp_pathway_spatial()` — one pathway score mapped on the section.](figures/15_sp_pathway_spatial.png){width=100%}
+
+![`plot_sp_pathway_heatmap()` — pathway scores per cell type.](figures/15_sp_pathway_heatmap.png){width=100%}
+
+![`plot_sp_pathway_violin()` — the distributions behind that heatmap.](figures/15_sp_pathway_violin.png){width=100%}
+
+Group by the annotation rather than by `seurat_clusters`: an unnamed cluster
+index says nothing about which programme belongs where.
+
+```{r sp-save}
+saveRDS(go_result, file.path(out_dir, "rds", "sp_go_enrichment.rds"))
+saveRDS(pathway_scores, file.path(out_dir, "rds", "sp_pathway_scores.rds"))
+saveRDS(sp_obj, file.path(out_dir, "rds", "sp_final.rds"))
+```
+
+## Next Step
+
+For ST + SP integration, see **`v16_multiomics_integration`**.

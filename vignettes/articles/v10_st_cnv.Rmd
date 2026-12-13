@@ -1,0 +1,212 @@
+---
+title: "ST CNV Inference"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST CNV Inference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_niche` from **`v06_st_niche`**. Only the `celltype` column is required for
+inferCNV itself; `spatial_niche` is used at the end to ask whether CNV burden
+tracks a niche.
+
+```{r load-input}
+st_cnv <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+```
+
+## Reference and Tumor Grouping
+
+inferCNV needs a set of spots it can treat as diploid. Map `celltype` to
+`celltype_infercnv`: stromal types stay as themselves and become the reference,
+the epithelial label becomes `Tumor`, everything else becomes `Other`. The names
+must match the metadata exactly — run `table(st_cnv$celltype)` first.
+
+```{r st-cnv-groups}
+ref_groups <- c("Fibroblast", "Endothelial", "SMC")
+ct <- as.character(st_cnv$celltype)
+st_cnv$celltype_infercnv <- ifelse(
+  ct %in% ref_groups, ct,
+  ifelse(ct == "Epithelial", "Tumor", "Other")
+)
+table(st_cnv$celltype_infercnv)
+```
+
+## Running inferCNV
+
+inferCNV needs every gene mapped to a chromosome and a start/stop position. With
+`gene_order_file = NULL` (the default) `st_run_infercnv()` builds that table
+itself from `org.Hs.eg.db` for the genes present in the object, so no external
+reference file is needed; pass a path instead if you have a curated one for your
+build. This is the slow step — around 12 minutes on a full Visium section —
+so cache the result rather than recomputing it.
+
+```{r st-cnv-run}
+cnv_result <- st_run_infercnv(
+  st_cnv,
+  gene_order_file = NULL,
+  species         = "human",
+  ref_group_names = ref_groups,
+  group_by        = "celltype_infercnv",
+  cutoff          = 0.1
+)
+saveRDS(cnv_result, file.path(out_dir, "rds", "st_cnv_result.rds"))
+```
+
+## Per-spot Scores
+
+Three summaries come off one CNV matrix: a continuous burden (`st_cnv_score()`),
+a binary malignant / non-malignant call (`st_malignancy_score()`), and a clone
+assignment from clustering the profiles (`st_cnv_clones()`).
+
+```{r st-cnv-scores}
+st_cnv$cnv_score  <- st_cnv_score(st_cnv, cnv_result, method = "abs_mean")
+st_cnv$malignancy <- st_malignancy_score(st_cnv, method = "otsu")
+st_cnv$cnv_clone  <- st_cnv_clones(st_cnv, cnv_result$cnv_matrix, method = "hclust")
+```
+
+## CNV Burden in Space and by Group
+
+`plot_st_cnv_score_spatial()` and `plot_st_cnv_spatial()` map the same quantity;
+the first takes the score straight off `cnv_result`, the second reads the
+`cnv_score` column already on the object. `write_scores = FALSE` keeps the
+plotting call from mutating the object it was handed.
+
+```{r st-cnv-burden}
+plot_st_cnv_score_spatial(
+  st_cnv, cnv_result = cnv_result, write_scores = FALSE,
+  save_path = file.path(out_dir, "plots", "st_cnv_score_spatial.png")
+)
+plot_st_cnv_spatial(
+  st_cnv, save_path = file.path(out_dir, "plots", "st_cnv_spatial.png"))
+plot_st_cnv_umap(
+  st_cnv, save_path = file.path(out_dir, "plots", "st_cnv_umap.png"))
+
+# The check that matters: reference spots must sit low. If the stromal groups
+# carry as much burden as Tumor, the reference set was chosen wrong and every
+# downstream call is unusable.
+plot_st_cnv_score_boxplot(
+  st_cnv, annotation_col = "celltype_infercnv", write_scores = FALSE,
+  save_path = file.path(out_dir, "plots", "st_cnv_score_boxplot.png")
+)
+plot_st_cnv_burden_violin(
+  st_cnv, group_by = "celltype_infercnv",
+  save_path = file.path(out_dir, "plots", "st_cnv_burden_violin.png")
+)
+```
+
+![`plot_st_cnv_score_spatial()` — inferred CNV burden per spot, on the section.](figures/10_st_cnv_score_spatial.png){width=100%}
+
+![`plot_st_cnv_spatial()` — the burden already stored on the object, plotted the same way.](figures/10_st_cnv_spatial.png){width=100%}
+
+![`plot_st_cnv_umap()` — CNV burden on the UMAP.](figures/10_st_cnv_umap.png){width=100%}
+
+![`plot_st_cnv_score_boxplot()` — burden by inferCNV group. This is the sanity check: the reference groups must sit low, or the reference set was chosen wrong and every call downstream is unusable.](figures/10_st_cnv_score_boxplot.png){width=100%}
+
+![`plot_st_cnv_burden_violin()` — the same comparison as full distributions.](figures/10_st_cnv_burden_violin.png){width=100%}
+
+## Malignancy Call
+
+```{r st-cnv-malignancy}
+plot_st_malignancy_spatial(
+  st_cnv, save_path = file.path(out_dir, "plots", "st_malignancy_spatial.png"))
+plot_st_malignancy_class(
+  st_cnv, group_by = "celltype_infercnv",
+  save_path = file.path(out_dir, "plots", "st_malignancy_class.png"))
+```
+
+![`plot_st_malignancy_spatial()` — the binary malignancy call on the section.](figures/10_st_malignancy_spatial.png){width=100%}
+
+![`plot_st_malignancy_class()` — malignancy call against the inferCNV grouping.](figures/10_st_malignancy_class.png){width=100%}
+
+## Clonal Structure
+
+```{r st-cnv-clones}
+plot_st_cnv_clone_spatial(
+  st_cnv, save_path = file.path(out_dir, "plots", "st_cnv_clone_spatial.png"))
+
+# cnv_matrix only covers the inferCNV observation cells, so the clone vector is
+# passed named by barcode and the function subsets it rather than assuming the
+# two objects are already aligned.
+plot_st_cnv_clone_tree(
+  cnv_result$cnv_matrix,
+  clone_col = setNames(as.character(st_cnv$cnv_clone), colnames(st_cnv)),
+  unit = "spot",
+  save_path = file.path(out_dir, "plots", "st_cnv_clone_tree.png")
+)
+```
+
+![`plot_st_cnv_clone_spatial()` — clone assignment on the section. Clones that are spatially segregated support a real subclonal structure rather than a clustering artefact.](figures/10_st_cnv_clone_spatial.png){width=100%}
+
+![`plot_st_cnv_clone_tree()` — hierarchy of the clone CNV profiles.](figures/10_st_cnv_clone_tree.png){width=100%}
+
+## CNV versus Niche
+
+```{r st-cnv-association}
+plot_st_cnv_association(
+  st_cnv, assoc_col = "spatial_niche", type = "niche",
+  save_path = file.path(out_dir, "plots", "st_cnv_association_niche.png")
+)
+```
+
+![`plot_st_cnv_association()` — CNV burden against spatial niche.](figures/10_st_cnv_association_niche.png){width=100%}
+
+## CNV Heatmap — Tumor vs Reference
+
+Subset to reference + tumor spots and scale the colours to the 95th percentile
+of `|CNV - 1|`, otherwise a handful of extreme spots flatten the whole map.
+A full section is far more columns than a heatmap can resolve, so subsample.
+
+```{r st-cnv-heatmap}
+keep <- colnames(st_cnv)[st_cnv$celltype_infercnv %in% c(ref_groups, "Tumor")]
+keep <- intersect(keep, colnames(cnv_result$cnv_matrix))
+set.seed(42)
+if (length(keep) > 4000) keep <- sample(keep, 4000)
+
+mat <- cnv_result$cnv_matrix[, keep, drop = FALSE]
+q95 <- quantile(abs(mat - 1), 0.95, na.rm = TRUE)
+
+plot_st_cnv_heatmap(
+  mat,
+  gene_order_file = NULL,
+  species         = "human",
+  obj             = subset(st_cnv, cells = keep),
+  annotation_col  = "celltype_infercnv",
+  color_limits    = c(1 - q95, 1, 1 + q95),
+  save_path = file.path(out_dir, "plots", "st_cnv_heatmap.png")
+)
+```
+
+![`plot_st_cnv_heatmap()` — the CNV matrix for reference and tumour spots, genes ordered along the genome. Colours are clipped at the 95th percentile of |CNV − 1|.](figures/10_st_cnv_heatmap.png){width=100%}
+
+## CopyKAT — Second Opinion
+
+`st_run_copykat()` is an independent aneuploidy caller. It densifies the count
+matrix and runs a per-cell HMM, so a full section is a multi-hour, multi-GB job;
+a subsample exercises the same code path in minutes and is enough to check that
+the two callers agree on which compartment is aneuploid.
+
+```{r st-copykat}
+set.seed(42)
+ck_cells <- sample(colnames(st_cnv), min(2000L, ncol(st_cnv)))
+ck <- st_run_copykat(subset(st_cnv, cells = ck_cells),
+                     genome = "hg20", assay = "Spatial", n_cores = 4)
+write.csv(ck, file.path(out_dir, "tables", "st_copykat_prediction.csv"),
+          row.names = FALSE)
+```
+
+```{r st-cnv-save}
+saveRDS(st_cnv, file.path(out_dir, "rds", "st_final.rds"))
+```
+
+## Next Step
+
+For spatial proteomics, start with **`v11_sp_preprocessing`**. For ST+SP integration, see **`v16_multiomics_integration`**.

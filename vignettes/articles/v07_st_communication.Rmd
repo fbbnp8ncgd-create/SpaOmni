@@ -1,0 +1,166 @@
+---
+title: "ST Spatial Communication"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Spatial Communication}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_niche` from **`v06_st_niche`** — it carries `celltype`, `spatial_domain` and
+`spatial_niche`, all three of which this chapter groups by.
+
+```{r load-input}
+st_niche <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+```
+
+The default method is `simple_lr`: ligand-receptor pairs are scored between
+spatially adjacent spots and calibrated against a label permutation null. Use
+`method = "CellChat"` for CellChat's cell-type-level inference; CellChat draws on
+its own `CellChatDB` rather than the `lr_db` you pass, while the spot-level
+spatial outputs still come from the `simple_lr` scoring.
+
+## Ligand-Receptor Database
+
+```{r st-lr-db}
+lr_db <- st_lr_db_cellchat(species = "human")
+if (is.null(lr_db)) {
+  # SpaOmni deliberately ships no curated LR list, so there is no bundled
+  # fallback: without CellChat, point st_lr_db_import() at your own CSV/TSV of
+  # ligand-receptor pairs (columns are auto-detected; see ?st_lr_db).
+  lr_db <- st_lr_db_import(
+    file.path(data_dir, "lr_db_human.csv"),
+    species = "human"
+  )
+}
+
+st_lr_db_validate(lr_db, species = "human")
+# What fraction of the database is actually measured in this assay -- worth
+# checking before interpreting any of the scores below.
+st_lr_db_match_rate(st_niche, lr_db)
+```
+
+## Communication Inference
+
+`st_communication()` returns the **Seurat object** with its result tables stored
+in `@misc$spaomni$communication`. Reach them with
+`st_communication_results()`; the plotting functions take the object directly.
+
+```{r st-comm}
+comm <- st_communication(
+  st_niche,
+  group_by = "celltype",
+  lr_db = lr_db,
+  method = "simple_lr",
+  spatial_k = 6,
+  n_perm = 100,
+  seed = 42,
+  # Edge cap that keeps a 29k-spot section tractable. max_lr_pairs is left at
+  # its default (150), which is what the figures below were scored on.
+  max_edges = 80000,
+  niche_col = "spatial_niche",
+  domain_col = "spatial_domain"
+)
+
+lr_pairs <- st_communication_results(comm, "lr_pairs")
+head(lr_pairs[order(-lr_pairs$interaction_strength), ])
+
+comm_strength <- st_communication_strength(comm, group_by = "celltype")
+```
+
+## Visualisation
+
+```{r st-comm-plots}
+plot_st_lr_bubble(comm, top_n = 20,
+                  save_path = file.path(out_dir, "plots", "st_lr_bubble.png"))
+plot_st_comm_network(comm,
+                     save_path = file.path(out_dir, "plots", "st_comm_network.png"))
+plot_st_comm_chord(comm, group_by = "celltype", min_frac = 0.4,
+                   save_path = file.path(out_dir, "plots", "st_comm_chord.png"))
+plot_st_comm_sender_receiver(
+  comm, save_path = file.path(out_dir, "plots", "st_comm_sender_receiver.png"))
+plot_st_comm_pathway_heatmap(
+  comm, top_n = 20,
+  save_path = file.path(out_dir, "plots", "st_comm_pathway_heatmap.png"))
+```
+
+![`plot_st_lr_bubble()` — ligand–receptor pairs by sender–receiver pair. Dot size is significance, colour is communication probability.](figures/07_st_lr_bubble.png){width=100%}
+
+![`plot_st_comm_network()` — aggregate communication between cell types, edge width proportional to interaction strength.](figures/07_st_comm_network.png){width=100%}
+
+![`plot_st_comm_chord()` — the same network as a chord diagram, which reads better when most pairs carry some signal.](figures/07_st_comm_chord.png){width=100%}
+
+![`plot_st_comm_sender_receiver()` — outgoing against incoming signalling per cell type, which separates the senders from the responders.](figures/07_st_comm_sender_receiver.png){width=100%}
+
+![`plot_st_comm_pathway_heatmap()` — signalling pathway activity per cell type.](figures/07_st_comm_pathway_heatmap.png){width=100%}
+
+Communication in its spatial context — where on the section it happens, and how
+it splits across domains and niches:
+
+```{r st-comm-spatial}
+plot_st_comm_spatial(st_niche, comm,
+                     save_path = file.path(out_dir, "plots", "st_comm_spatial.png"))
+plot_st_comm_domain(comm, domain_col = "spatial_domain",
+                    save_path = file.path(out_dir, "plots", "st_comm_domain.png"))
+plot_st_comm_niche(comm, niche_col = "spatial_niche",
+                   save_path = file.path(out_dir, "plots", "st_comm_niche.png"))
+
+# Signalling range: co-expression score against inter-spot distance. min_count
+# (default 20) drops bins with too few spot pairs to be read as a trend.
+plot_st_comm_distance_decay(
+  st_niche, comm, max_dist = 300, n_bins = 20,
+  save_path = file.path(out_dir, "plots", "st_comm_distance_decay.png"))
+
+top_pair <- lr_pairs[order(-lr_pairs$interaction_strength), ][1, ]
+plot_st_lr_coexpression(
+  st_niche, ligand = top_pair$ligand, receptor = top_pair$receptor,
+  save_path = file.path(out_dir, "plots", "st_lr_coexpression.png"))
+```
+
+![`plot_st_comm_spatial()` — per-spot communication score on the section.](figures/07_st_comm_spatial.png){width=100%}
+
+![`plot_st_comm_domain()` — communication summarised by spatial domain.](figures/07_st_comm_domain.png){width=100%}
+
+![`plot_st_comm_niche()` — communication summarised by niche.](figures/07_st_comm_niche.png){width=100%}
+
+![`plot_st_comm_distance_decay()` — interaction strength against physical distance. This is the check that a ligand–receptor call is spatially plausible: a real paracrine signal decays, a spurious one does not.](figures/07_st_comm_distance_decay.png){width=100%}
+
+![`plot_st_lr_coexpression()` — ligand and receptor mapped side by side on the section.](figures/07_st_lr_coexpression.png){width=100%}
+
+## Variants
+
+```{r st-comm-variants, eval=FALSE}
+# Ignore spatial adjacency: scores every cell-type pair regardless of proximity,
+# which is the classic non-spatial LR analysis.
+comm_nonspatial <- st_communication(st_niche, group_by = "celltype",
+                                    lr_db = lr_db, method = "simple_lr",
+                                    use_spatial_distance = FALSE,
+                                    n_perm = 100, seed = 42)
+
+# CellChat inference
+comm_cellchat <- st_communication(st_niche, group_by = "celltype", lr_db = lr_db,
+                                  method = "CellChat", seed = 42,
+                                  max_edges = 40000)
+```
+
+```{r st-comm-save}
+write.csv(lr_pairs, file.path(out_dir, "tables", "st_lr_results.csv"),
+          row.names = FALSE)
+write.csv(comm_strength,
+          file.path(out_dir, "tables", "st_communication_strength.csv"),
+          row.names = FALSE)
+saveRDS(st_communication_results(comm),
+        file.path(out_dir, "rds", "st_communication.rds"))
+```
+
+## Next Step
+
+Continue with **`v08_st_pseudotime`**.

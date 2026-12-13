@@ -1,0 +1,124 @@
+---
+title: "ST Preprocessing"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Preprocessing}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+None. This is the first step in the spatial transcriptomics workflow.
+
+## Data Input
+
+The tutorial input is `st_coad.rds`, containing 30,763 cells and 4,911 genes. It is the spatially cropped and source-QC-filtered SPATCH Xenium subset described in [Example Data](v00_example_data.html), before the additional filtering and normalization below.
+
+`load_st_data()` reads Visium, Visium HD, Xenium, h5ad, CSV, TSV and RDS, or
+builds the object from a count matrix plus a coordinate table.
+
+```{r st-load}
+data_dir <- Sys.getenv("SPAOMNI_DATA_DIR", unset = ".")
+st_obj <- load_st_data(file.path(data_dir, "st_coad.rds"))
+
+# Or from matrix and coordinates:
+# st_obj <- load_st_data(counts = count_matrix, coords = coord_df)
+```
+
+## Quality Control
+
+`st_qc()` adds the per-cell QC columns; the two figures below are what you read
+before choosing filter thresholds, so run them *before* `st_filter()`.
+
+```{r st-qc}
+st_obj <- st_qc(st_obj, min_counts = 100, min_features = 50, max_mt_pct = 100)
+plot_st_qc_violin(st_obj, save_path = file.path(out_dir, "plots", "st_qc_violin.png"))
+plot_st_qc_scatter(st_obj, save_path = file.path(out_dir, "plots", "st_qc_scatter.png"))
+```
+
+![`plot_st_qc_violin()` — counts, detected genes and mitochondrial fraction per cell. This is the distribution to read before choosing filter thresholds.](figures/02_st_qc_violin.png){width=100%}
+
+![`plot_st_qc_scatter()` — counts against detected genes. Cells off the main relation are the ones a filter would remove.](figures/02_st_qc_scatter.png){width=100%}
+
+## Filtering
+
+The thresholds shown here are the ones the figures in this chapter were produced
+with: a floor on counts and detected genes, no ceiling, and no mitochondrial cut
+(this panel carries no MT genes, so `max_mt_pct = 100` keeps every cell). Set
+them from what the QC figures above show for your own slide.
+
+```{r st-filter}
+st_obj_filtered <- st_filter(
+ st_obj,
+ min_counts   = 100,
+ max_counts   = Inf,
+ min_features = 50,
+ max_features = Inf,
+ max_mt_pct   = 100
+)
+```
+
+## Normalization
+
+```{r st-normalize}
+st_obj_filtered <- st_normalize(st_obj_filtered, method = "SCT", nfeatures = 3000)
+
+# The variable features SCT selected: the genes every downstream PCA, clustering
+# and co-expression step is actually built on.
+plot_st_hvg(st_obj_filtered, top_n = 15,
+            save_path = file.path(out_dir, "plots", "st_hvg.png"))
+```
+
+![`plot_st_hvg()` — the mean–variance relation after SCT normalization, with the 15 most variable genes labelled. Everything downstream is built on these features.](figures/02_st_hvg.png){width=100%}
+
+## Dimensionality Reduction and Clustering
+
+```{r st-dimred}
+
+st_processed <- st_dimred(
+  st_obj_filtered,
+  npcs = 30, dims = 1:30, resolution = 0.6, algorithm = 1,
+  n_neighbors = 30, seed = 42
+)
+plot_st_elbow(st_processed, ndims = 30,
+              save_path = file.path(out_dir, "plots", "st_elbow.png"))
+plot_st_pca(st_processed, group_by = "seurat_clusters",
+            save_path = file.path(out_dir, "plots", "st_pca.png"))
+plot_st_umap(st_processed, save_path = file.path(out_dir, "plots", "st_umap.png"))
+plot_st_tsne(st_processed, save_path = file.path(out_dir, "plots", "st_tsne.png"))
+
+# The same clusters drawn on the section: a cluster that is a real tissue
+# compartment is spatially contiguous, one that is a batch or depth artefact is
+# scattered over the whole slide.
+plot_st_spatial_cluster(st_processed,pt.size = 0.8,
+                        save_path = file.path(out_dir, "plots", "st_spatial_cluster.png"))
+```
+
+![`plot_st_elbow()` — variance explained per principal component. The elbow marks where further PCs stop adding structure.](figures/02_st_elbow.png){width=100%}
+
+![`plot_st_pca()` — PC1 against PC2, coloured by cluster.](figures/02_st_pca.png){width=100%}
+
+![`plot_st_umap()` — UMAP embedding of the clustered spots.](figures/02_st_umap.png){width=100%}
+
+![`plot_st_tsne()` — the same clusters under t-SNE, as a check that the structure is not an artefact of one embedding.](figures/02_st_tsne.png){width=100%}
+
+![`plot_st_spatial_cluster()` — the clusters drawn back onto the section. Spatially contiguous clusters are tissue compartments; scattered ones are usually depth or batch effects.](figures/02_st_spatial_cluster.png){width=100%}
+
+```{r st-save}
+saveRDS(st_processed, file.path(out_dir, "rds", "st_preprocessed.rds"))
+```
+
+## Next Step
+
+Continue with **`v03_st_annotation`**, or reload the preprocessed object:
+
+```{r reload, eval=FALSE}
+st_processed <- readRDS(file.path(out_dir, "rds", "st_preprocessed.rds"))
+```

@@ -1,0 +1,77 @@
+---
+title: "Example Data"
+author: "Yuting Song"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Example Data}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+The tutorials use a spatial subset of the **colon adenocarcinoma (COAD)** dataset from [SPATCH](https://spatch.pku-genomics.org/), profiled with Xenium 5K spatial transcriptomics and CODEX 16-plex spatial proteomics in adjacent tissue sections.
+
+Source: Ren P et al. Systematic benchmarking of high-throughput subcellular spatial transcriptomics platforms across human tumors. *Nature Communications*. 2025;16:9232. [doi:10.1038/s41467-025-64292-3](https://doi.org/10.1038/s41467-025-64292-3).
+
+## Dataset overview
+
+| File | Platform | Input cells | Features | Cells after tutorial QC |
+|:--|:--|--:|--:|--:|
+| `st_coad.rds` | Xenium 5K | 30,763 | 4,911 genes | 29,018 |
+| `sp_coad.rds` | CODEX | 22,284 | 16 proteins | 22,284 |
+
+The input objects contain expression values in the `counts` layer, spatial coordinates (`x`, `y`), and the source cell-type annotations. They are inputs to the preprocessing tutorials, not the fully processed analysis objects. The example is distinct from the full COAD case study in the manuscript.
+
+## Download
+
+Open the [SPATCH download page](https://spatch.pku-genomics.org/download). Select the COAD row for Xenium 5K, and download the files in the **Transcriptome** and **Proteome** columns. Extract `transcriptome.zip` and `proteome.zip`. Place the two extracted H5AD files together in a directory of your choice, using these names:
+
+```text
+spatch_coad/
+├── adata.h5ad
+└── adata_codex.h5ad
+```
+
+The download buttons may generate temporary URLs; use the portal rather than saving those URLs in scripts. The source data remain available through SPATCH and are not distributed with this package. The MIT license applies to SpaOmni code, not to third-party data; consult the original data terms before redistribution.
+
+## Data preparation
+
+Both modalities are cropped using the shared spatial coordinates in `obsm/spatial`, with **5000 ≤ x < 7500 μm** and **4000 ≤ y < 6000 μm** (a 2,500 × 2,000 μm rectangular window).
+
+- ST: retain cells with `high_quality == 1`, valid coordinates and nonempty annotations within the window; retain genes detected in at least 10 of those cells. Construct a Seurat object with the `Spatial` assay.
+- SP: retain cells in the same spatial window and construct a Seurat object with the `Protein` assay, retaining all 16 measured proteins and the original annotation.
+- No `codex_common` filter or 50 μm binning is applied for this tutorial subset. No new normalization, dimensionality reduction or clustering is performed during example preparation.
+
+The Python script exports the selected ST counts in sparse format and CODEX intensities as float32, preserving the source cell order. The R script constructs the two Seurat objects with the expression values, spatial coordinates, cell-type annotations and metadata used in the tutorials.
+
+Run the commands from the SpaOmni repository root. Replace the input directory if needed. The Python step requires `h5py` and `numpy`; the R step requires Seurat (v5) and Matrix.
+
+```sh
+python -m pip install h5py numpy
+python scripts/export_coad_demo.py spatch_coad example_data
+Rscript scripts/prepare_coad_demo.R example_data
+```
+
+The first command after installation writes temporary import files under `example_data/.coad_demo_import/`. The R script writes `st_coad.rds`, `sp_coad.rds`, `sp_protein_expression.csv`, and `sp_coordinates.csv` to `example_data/`. Check the reported dimensions against the table above. The intermediate import files may be removed after successful preparation.
+
+## Load example data
+
+Install SpaOmni v1.0.0 as described in the [Quick Start](v01_quick_start.html). Set the data and output directories to persistent paths before running the tutorials.
+
+```r
+library(SpaOmni)
+
+Sys.setenv(
+  SPAOMNI_DATA_DIR = normalizePath("example_data", mustWork = TRUE),
+  SPAOMNI_OUT_DIR = file.path(getwd(), "example_results")
+)
+data_dir <- Sys.getenv("SPAOMNI_DATA_DIR")
+st_obj <- load_st_data(file.path(data_dir, "st_coad.rds"))
+sp_obj <- load_sp_data(file = file.path(data_dir, "sp_coad.rds"),
+                       format = "seurat", assay = "Protein")
+dim(st_obj)
+dim(sp_obj)
+```
+
+Continue with [ST Preprocessing](v02_st_preprocessing.html) and [SP Preprocessing](v11_sp_preprocessing.html). The ST tutorial uses `min_counts = 100`, `min_features = 50`, and `max_mt_pct = 100`; the SP tutorial uses `min_counts = 10` and `min_proteins = 3`. These filters account for the difference between the input ST size and the 29,018-cell processed example shown in the gallery.
+
+The two sections have independently segmented cells. A shared coordinate window does not imply true one-to-one molecular measurements. Spatial nearest-neighbor matches in the integration tutorial are proxy correspondences; the manuscript's composition-based joint niche analysis instead retains the separate observations.

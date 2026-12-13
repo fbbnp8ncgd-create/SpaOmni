@@ -1,0 +1,240 @@
+---
+title: "Theme, Palette and Figure Export"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Theme, Palette and Figure Export}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+None for the figures — they are drawn from toy data so the style can be
+inspected without a dataset (the script that renders them is
+`website/scripts/make_style_figures.R` in the release folder). The one
+exception is `make_shared_spaomni_palette()`, which needs the annotated
+objects from **`v06_st_niche`** and **`v12_sp_annotation`**.
+
+## What SpaOmni 1.0.0 standardises
+
+Every `plot_*()` function in SpaOmni draws with the helpers on this page,
+which is what lets a panel from module 04 and a panel from module 16 sit
+in the same manuscript figure without re-styling. Version 1.0.0 rebuilt
+this layer after the SpaOmni manuscript figures:
+
+| Element | Convention |
+|---------|------------|
+| Panel | white background, thin black frame, no background grid |
+| Typography | one hierarchy from `base_size` (default 12 pt): title +1 bold, subtitle −1 grey, axis/legend text −1.5; nothing printed below 7 pt |
+| Categories | low-saturation 40-colour palette; one colour per *name* across ST, SP and MO |
+| Centred values (z-score, log2FC, correlation) | ColorBrewer RdBu, symmetric limits around 0 |
+| One-sided values (expression, scores) | light grey → sand → coral → wine |
+| Tissue maps | true aspect ratio (`coord_equal()`), dot size ≈ mean cell spacing |
+| Embeddings | L-shaped axes, no tick labels |
+| Canvas | derived from the content (legend width, number of categories, tissue shape) |
+| Export | PNG/TIFF/JPEG (ragg), PDF (cairo, embedded fonts), SVG (svglite), at the size the function chose |
+
+Each `plot_*()` function returns a single, complete panel: titles,
+legends and units are on the figure so that it can be dropped into a
+multi-panel figure later without re-labelling.
+
+## The palette
+
+`spaomni_palette` holds 40 colours in four bands of ten: ten muted base
+hues, their tints, their shades, and ten intermediate hues.
+`spaomni_colors(n)` takes the first `n`, so a cell type keeps its colour
+when a panel gains categories. The first ten colours are separated by at
+least ΔE 25.6 (CIE-Lab) — the same separation as the saturated palette
+of earlier builds at two thirds of its chroma — and the first two are
+blue and orange rather than red and green.
+
+```{r palette}
+length(spaomni_palette)                                 # 40
+identical(spaomni_colors(5), spaomni_colors(12)[1:5])   # TRUE
+spaomni_colors(6)
+spaomni_gradient(n = 9)          # diverging RdBu, sampled at 9 points
+```
+
+```{r style-sheet}
+# website/scripts/make_style_figures.R draws this sheet with spaomni_colors(40),
+# spaomni_gradient(n = 256) and the sequential ramp, and saves it with
+spaomni_save(sheet, "17_style_reference.png", width = 9, height = 6.4)
+```
+
+![The SpaOmni 1.0.0 house style: the 40 categorical colours with their
+positions and hex codes, the diverging RdBu ramp used for centred
+quantities and the sequential ramp used for one-sided
+quantities.](figures/17_style_reference.png){width="100%"}
+
+## One colour per name across modules
+
+Colours are assigned by position among the levels a figure contains. ST
+resolves 16 cell types and the CODEX panel 10, so without help the same
+name would take a different colour in an ST and an SP panel.
+`spaomni_set_colors()` pins names to colours for the whole session;
+every `plot_*()` function, and `scale_color_spaomni()` /
+`scale_fill_spaomni()`, look the name up before falling back to the
+palette. Levels called "Unknown", "Other", "Unassigned" and similar are
+drawn in neutral grey and do not consume a palette colour.
+
+```{r shared-palette}
+# Option 1: a name-sorted palette over the levels of both objects
+st_niche <- readRDS(file.path(out_dir, "rds", "st_niche.rds"))
+sp_obj   <- readRDS(file.path(out_dir, "rds", "sp_annotated.rds"))
+shared <- make_shared_spaomni_palette(st_niche, sp_obj,
+                                      columns = c("celltype", "sp_cell_type"))
+spaomni_set_colors(shared)
+
+# Option 2: choose the colours yourself, e.g. one hue family per lineage
+# (this is what the COAD figures on this site use)
+spaomni_set_colors(c(Epithelial = "#C44E52", Fibroblast = "#55A868",
+                     Endothelial = "#2F8C88", CD4T = "#4C72B0",
+                     CD8T = "#5FB3CE", Macrophage = "#DD8452"))
+spaomni_get_colors()
+spaomni_set_colors(NULL)   # back to positional colours
+```
+
+## Discrete scales
+
+```{r scale-discrete}
+demo_d <- data.frame(
+  x = rep(seq_len(8), times = 6),
+  y = as.vector(vapply(seq_len(6), function(i) i + sin(seq_len(8) / 1.5), numeric(8))),
+  g = factor(rep(c("Epithelial", "Fibroblast", "Endothelial", "CD4T", "CD8T",
+                   "Macrophage"), each = 8))
+)
+p_col <- ggplot2::ggplot(demo_d, ggplot2::aes(x, y, colour = g)) +
+  ggplot2::geom_line(linewidth = 0.8) + ggplot2::geom_point(size = 2) +
+  scale_color_spaomni() + theme_spaomni() +
+  ggplot2::labs(title = "scale_color_spaomni()",
+                subtitle = "Discrete colour scale on theme_spaomni()",
+                x = "Position", y = "Signal", colour = "Cell type")
+spaomni_save(p_col, "17_scale_color_spaomni.png", width = 6.2, height = 4.4)
+
+p_fill <- ggplot2::ggplot(demo_d, ggplot2::aes(g, y, fill = g)) +
+  ggplot2::geom_boxplot(outlier.size = 0.6, width = 0.7, linewidth = 0.35) +
+  scale_fill_spaomni(guide = "none") + theme_spaomni() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 40, hjust = 1)) +
+  ggplot2::labs(title = "scale_fill_spaomni()",
+                subtitle = "Discrete fill scale on theme_spaomni()",
+                x = NULL, y = "Signal")
+spaomni_save(p_fill, "17_scale_fill_spaomni.png", width = 5.6, height = 4.4)
+```
+
+![`scale_color_spaomni()` on `theme_spaomni()`.](figures/17_scale_color_spaomni.png){width="80%"}
+
+![`scale_fill_spaomni()`.](figures/17_scale_fill_spaomni.png){width="75%"}
+
+## Continuous scales
+
+`scale_color_spaomni_c()` / `scale_fill_spaomni_c()` use the 11-step RdBu
+ramp, interpolated in Lab space. Give them symmetric limits so that white
+means zero; the package's own heatmaps cap z-scores at ±2 and say so in
+the legend. Passing `low`, `mid` and `high` explicitly still gives a
+three-colour ramp, as in earlier versions. For one-sided quantities use a
+sequential ramp instead.
+
+```{r scale-continuous}
+demo_c <- expand.grid(x = seq_len(30), y = seq_len(20))
+demo_c$z <- with(demo_c, as.numeric(scale(sin(x / 4) + cos(y / 3))))
+lim <- max(abs(demo_c$z))
+
+p_cc <- ggplot2::ggplot(demo_c, ggplot2::aes(x, y, colour = z)) +
+  ggplot2::geom_point(size = 2.2) +
+  scale_color_spaomni_c(name = "z-score", limits = c(-lim, lim)) +
+  ggplot2::coord_equal() + theme_spaomni_spatial() +
+  ggplot2::labs(title = "scale_color_spaomni_c()",
+                subtitle = "Diverging scale centred on 0, on theme_spaomni_spatial()")
+spaomni_save(p_cc, "17_scale_color_spaomni_c.png", width = 6.4, height = 4.6)
+
+p_fc <- ggplot2::ggplot(demo_c, ggplot2::aes(x, y, fill = z)) +
+  ggplot2::geom_raster() +
+  scale_fill_spaomni_c(name = "z-score", limits = c(-lim, lim)) +
+  ggplot2::coord_equal(expand = FALSE) + theme_spaomni_spatial() +
+  ggplot2::labs(title = "scale_fill_spaomni_c()",
+                subtitle = "Diverging fill, symmetric limits")
+spaomni_save(p_fc, "17_scale_fill_spaomni_c.png", width = 6.4, height = 4.6)
+```
+
+![`scale_color_spaomni_c()` on `theme_spaomni_spatial()`, the theme of
+every tissue map.](figures/17_scale_color_spaomni_c.png){width="80%"}
+
+![`scale_fill_spaomni_c()`.](figures/17_scale_fill_spaomni_c.png){width="80%"}
+
+## Themes
+
+`theme_spaomni(base_size, base_family, border = TRUE, grid = FALSE,
+legend_position = "right")` is the base. `border = FALSE` gives L-shaped
+axes (bar and composition charts, embeddings); `grid = TRUE` adds light
+major grid lines. `theme_spaomni_spatial()` removes the axes and frames
+the section in thin grey. Unlike earlier builds it does **not** set
+`aspect.ratio`: a theme aspect ratio overrides `coord_equal()` and
+stretches a non-square section into a square. `theme_spaomni_traj()` is
+the trajectory variant and `theme_white_bg()` forces an opaque white
+canvas onto any other theme.
+
+```{r themes}
+set.seed(1)
+emb <- data.frame(UMAP1 = c(rnorm(150, 0), rnorm(150, 4), rnorm(150, 2)),
+                  UMAP2 = c(rnorm(150, 0), rnorm(150, 1), rnorm(150, 4)),
+                  g = rep(c("Epithelial", "Fibroblast", "Macrophage"), each = 150))
+p_traj <- ggplot2::ggplot(emb, ggplot2::aes(UMAP1, UMAP2, colour = g)) +
+  ggplot2::geom_point(size = 1.2, alpha = 0.9) +
+  scale_color_spaomni() + theme_spaomni_traj() +
+  ggplot2::labs(title = "theme_spaomni_traj()", x = "UMAP 1", y = "UMAP 2",
+                colour = "Cell type")
+spaomni_save(p_traj, "17_theme_spaomni_traj.png", width = 6, height = 4.6)
+```
+
+![`theme_spaomni_traj()`.](figures/17_theme_spaomni_traj.png){width="75%"}
+
+## Session style and figure export
+
+`spaomni_style()` sets the defaults read by every `plot_*()` function for
+the rest of the session: base font size, font family, raster resolution
+and extra formats written next to each `save_path`.
+
+```{r style-session}
+old <- spaomni_style(base_size = 11, dpi = 600,
+                     export_formats = c("pdf", "svg"))
+# Writes umap.png (600 dpi) + umap.pdf + umap.svg at the canvas the function chose
+plot_st_umap(st_niche, save_path = file.path(out_dir, "plots", "umap.png"))
+options(old)   # restore
+```
+
+Every `plot_*()` function records the canvas it was designed for on the
+returned object. `spaomni_save()` writes a plot at that size in any
+format, so a figure saved later — or after a small tweak — matches the
+one written through `save_path` exactly. The file extension selects the
+device: PNG/TIFF/JPEG through ragg, PDF through `cairo_pdf()` with
+embedded fonts, SVG through svglite, EPS through `cairo_ps()`.
+
+```{r export}
+p <- plot_sp_niche_composition(sp_obj, group_by = "sp_cell_type")
+attr(p, "spaomni_size")                        # c(width, height) in inches
+p <- p + ggplot2::labs(title = NULL)           # e.g. drop the title for a figure panel
+spaomni_save(p, file.path(out_dir, "plots", "sp_niche_composition"),
+             formats = c("png", "pdf", "svg", "tiff"))
+```
+
+**Assembling manuscript figures.** Keep the PDF/SVG for layout software
+(vector text, rasterised point layers above 50,000 points), and scale
+whole panels rather than re-saving them at a different size: the font
+sizes are chosen for the recorded canvas. A panel exported at 6–7 in and
+placed at half page width prints its axis text at ~5–6 pt; to print larger
+text at that width, set `spaomni_style(base_size = 14)` before drawing,
+or re-export with `spaomni_save(p, file, scale = 0.8)` (a smaller canvas
+with the same text size).
+
+## Next Step
+
+Back to the analysis chapters — start at **`v01_quick_start`**.

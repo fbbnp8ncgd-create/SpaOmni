@@ -1,0 +1,228 @@
+---
+title: "ST Annotation"
+author: "Yuting Song"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ST Annotation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+source("vignette_setup.R")
+```
+
+## Prerequisites
+
+`st_processed` — a clustered Seurat object from **`v02_st_preprocessing`**.
+
+```{r load-input}
+st_processed <- readRDS(file.path(out_dir, "rds", "st_preprocessed.rds"))
+```
+
+This module provides **two** annotation routes:
+
+1. **Use the object's own labels** — copy the expert `annotation` column into `celltype` (cluster-to-type mapping is shown as an optional alternative)
+2. **Deconvolution** — estimate per-spot cell-type proportions from a matched scRNA-seq reference
+
+Pick one (or run both). Downstream modules expect a `celltype` column for the hard-label path; deconvolution also writes `dominant_celltype` and `obj@misc$proportions_matrix`.
+
+---
+
+## Method 1: Manual Annotation
+
+### 1.1 Top expressed genes per cluster
+
+Rank genes by mean normalised expression within each cluster
+(`get_top_expressed()`). This is the abundance view used in the demo figures —
+not a differential-expression screen. A DEG table is still written for
+downstream enrichment modules (`v09`), but it is not plotted here.
+
+```{r st-top-expr}
+top5_expr <- get_top_expressed(
+  st_processed, group_by = "seurat_clusters", top_n = 5
+)
+top5_expr_list <- get_top_expressed(
+  st_processed, group_by = "seurat_clusters", top_n = 5, output = "list"
+)
+write.csv(top5_expr, file.path(out_dir, "tables", "st_top5_expressed.csv"),
+          row.names = FALSE)
+
+# Kept for enrichment / multi-omics (not shown in the demo plots below)
+st_markers <- st_deg(
+  st_processed,
+  group_by = "seurat_clusters",
+  min_pct = 0.1,
+  logfc_threshold = 0.25,
+  only_pos = TRUE
+)
+write.csv(st_markers, file.path(out_dir, "tables", "st_markers.csv"),
+          row.names = FALSE)
+```
+
+### 1.2 Expression plots (for deciding labels)
+
+```{r st-marker-plots}
+plot_marker_dotplot(
+  st_processed, top5_expr_list, top_n = 5,
+  save_path = file.path(out_dir, "plots", "st_top5_expr_dotplot.png")
+)
+plot_marker_heatmap(
+  st_processed, top5_expr_list, top_n = 5,
+  save_path = file.path(out_dir, "plots", "st_top5_expr_heatmap.png")
+)
+plot_spatial_markers(
+  st_processed, markers = top5_expr_list, top_n = 1, max_genes = 12, ncol = 3,
+  save_path = file.path(out_dir, "plots", "st_top_expr_spatial.png")
+)
+```
+
+![`plot_marker_dotplot()` — top-expressed genes per cluster (mean expression, not DEG). Dot size is the fraction of spots expressing the gene, colour the scaled mean.](figures/03_st_top5_expr_dotplot.png){width=100%}
+
+![`plot_marker_heatmap()` — scaled expression of the same top-expressed genes, spots grouped by cluster.](figures/03_st_top5_expr_heatmap.png){width=100%}
+
+![`plot_spatial_markers()` — the most abundant gene per cluster mapped onto the section, one panel per gene.](figures/03_st_top_expr_spatial.png){width=100%}
+
+### 1.3 Use the original annotation
+
+The COAD object already carries an expert per-cell `annotation` column.
+Downstream modules read `celltype`, so copy that column across instead of
+collapsing each Seurat cluster onto a majority label. Every cell keeps its
+own type, including the rarer ones a cluster vote would drop.
+
+```{r st-manual-annotate}
+stopifnot("annotation" %in% colnames(st_processed@meta.data))
+
+st_annotated <- st_processed
+st_annotated$celltype <- as.character(st_annotated$annotation)
+
+table(st_annotated$celltype)
+```
+
+If the object has no expert labels, map clusters by hand with
+`annotate_celltypes()` after reading the expression figures above. Unmapped
+clusters become `"Unknown"`.
+
+```{r st-manual-annotate-byhand, eval=FALSE}
+cluster_ids <- as.character(0:17)
+celltype_labels <- c(
+  "Epithelial", "Epithelial", "Fibroblast", "Bcell", "CD4T",
+  "CD8T", "Tprolif", "Plasma", "Neutrophil", "Macrophage"
+)
+
+st_annotated <- annotate_celltypes(
+  st_processed,
+  cluster_ids     = cluster_ids,
+  celltype_labels = celltype_labels,
+  cluster_column  = "seurat_clusters",
+  celltype_column = "celltype"
+)
+```
+
+### 1.4 Visualize and save
+
+```{r st-annotate-plots}
+plot_annotated_umap(
+  st_annotated, celltype_column = "celltype", label = TRUE,
+  save_path = file.path(out_dir, "plots", "st_umap_by_celltype.png")
+)
+plot_spatial_distribution(
+  st_annotated, celltype_column = "celltype",
+  save_path = file.path(out_dir, "plots", "st_spatial_by_celltype.png")
+)
+plot_st_celltype_proportion(
+  st_annotated, group_by = "celltype",
+  save_path = file.path(out_dir, "plots", "st_celltype_proportion.png")
+)
+
+saveRDS(st_annotated, file.path(out_dir, "rds", "st_annotated.rds"))
+```
+
+![`plot_annotated_umap()` — the UMAP coloured by the original per-cell annotation.](figures/03_st_umap_by_celltype.png){width=100%}
+
+![`plot_spatial_distribution()` — the annotated labels on the section. This is the figure that says whether the annotation is anatomically plausible.](figures/03_st_spatial_by_celltype.png){width=100%}
+
+![`plot_st_celltype_proportion()` — share of spots assigned to each cell type.](figures/03_st_celltype_proportion.png){width=100%}
+
+---
+
+## Method 2: Spot Deconvolution
+
+Requires a matched **scRNA-seq Seurat reference** (`sc_ref`) with a cell-type column (`sc_labels`). Methods: `"SPOTlight"`, `"RCTD"`, or `"MuSiC"`.
+
+Each spot gets a composition vector (`misc$proportions_matrix`); `dominant_celltype` is the argmax hard label.
+
+This COAD example uses an internal reference because an independent matched scRNA-seq reference is not provided. Up to 200 cells per expert annotation are sampled from the same section and log-normalized in the `Spatial` assay. This demonstrates the reference-based annotation interface. For independent annotation, supply an appropriate scRNA-seq reference via `sc_ref`.
+
+```{r st-deconvolute}
+# With a real reference:
+# sc_ref <- readRDS(file.path(data_dir, "sc_reference.rds"))
+
+set.seed(42)
+ref_cells <- unlist(lapply(split(colnames(st_annotated), st_annotated$annotation),
+                           function(cc) sample(cc, min(length(cc), 200))))
+sc_ref <- subset(st_annotated, cells = ref_cells)
+Seurat::DefaultAssay(sc_ref) <- "Spatial"
+sc_ref <- Seurat::NormalizeData(sc_ref, verbose = FALSE)
+sc_ref$celltype_ref <- as.character(sc_ref$annotation)
+
+st_deconv <- st_deconvolute(
+  st_annotated,
+  sc_ref    = sc_ref,
+  sc_labels = "celltype_ref",
+  method    = "SPOTlight"   # or "RCTD" / "MuSiC"
+)
+
+table(st_deconv$dominant_celltype)
+
+# Optional: align with SpaOmni's hard-label convention for downstream modules
+st_deconv$celltype <- st_deconv$dominant_celltype
+```
+
+### Annotated UMAP / spatial (dominant cell type)
+
+These are the same two functions used for the marker-based labels above, pointed
+at the deconvolution's hard label instead, so no separate figure is shown.
+
+```{r st-deconv-annotate-plots, eval=FALSE}
+plot_annotated_umap(
+  st_deconv, celltype_column = "celltype", label = TRUE,
+  save_path = file.path(out_dir, "plots", "st_deconv_umap_by_celltype.png")
+)
+plot_spatial_distribution(
+  st_deconv, celltype_column = "celltype",
+  save_path = file.path(out_dir, "plots", "st_deconv_spatial_by_celltype.png")
+)
+```
+
+### Deconvolution plots (composition)
+
+```{r st-deconvolute-plots}
+plot_st_deconv_spatial(
+  st_deconv, ncol = 4,
+  save_path = file.path(out_dir, "plots", "st_deconv_spatial.png")
+)
+plot_st_deconv_scatterpie(
+  st_deconv, max_celltypes = 8,
+  save_path = file.path(out_dir, "plots", "st_deconv_scatterpie.png")
+)
+
+saveRDS(st_deconv, file.path(out_dir, "rds", "st_deconv.rds"))
+# If this is your main annotation for downstream ST modules:
+# saveRDS(st_deconv, file.path(out_dir, "rds", "st_annotated.rds"))
+```
+
+![`plot_st_deconv_spatial()` — the deconvolved proportion of each cell type per spot, one panel per type. Unlike the hard label above, a spot can carry several types.](figures/03_st_deconv_spatial.png){width=100%}
+
+![`plot_st_deconv_scatterpie()` — each spot drawn as a pie of its composition, so mixed spots stay visible.](figures/03_st_deconv_scatterpie.png){width=100%}
+
+---
+
+## Next Step
+
+Continue with **`v04_st_spatial_domain`**.
+
+```{r reload, eval=FALSE}
+st_annotated <- readRDS(file.path(out_dir, "rds", "st_annotated.rds"))
+```
