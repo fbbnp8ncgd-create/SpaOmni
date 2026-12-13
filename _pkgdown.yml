@@ -1,0 +1,433 @@
+url: https://fbbnp8ncgd-create.github.io/SpaOmni/
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#2C6E9B"
+
+home:
+  title: SpaOmni — Spatial Transcriptomics, Proteomics & Multi-omics Analysis
+  description: >
+    Modular Seurat-based workflows for spatial transcriptomics, spatial proteomics
+    and ST + SP integration, including spatial niche analysis, marker characterization,
+    coordinate registration, joint analysis and consistent figure export.
+
+navbar:
+  structure:
+    left: [get-started, spatial-transcriptomics, spatial-proteomics, multiomics, style, reference]
+    right: [search]
+  components:
+    get-started:
+      text: Get Started
+      menu:
+      - text: Quick Start
+        href: articles/v01_quick_start.html
+      - text: Example Data
+        href: articles/v00_example_data.html
+      - text: Figure Gallery (v1.0.0)
+        href: articles/v00_gallery.html
+    spatial-transcriptomics:
+      text: Spatial Transcriptomics
+      menu:
+      - text: ST Preprocessing
+        href: articles/v02_st_preprocessing.html
+      - text: ST Annotation
+        href: articles/v03_st_annotation.html
+      - text: ST Spatial Domain
+        href: articles/v04_st_spatial_domain.html
+      - text: ST Neighborhood
+        href: articles/v05_st_neighborhood.html
+      - text: ST Niche
+        href: articles/v06_st_niche.html
+      - text: ST Communication
+        href: articles/v07_st_communication.html
+      - text: ST Pseudotime
+        href: articles/v08_st_pseudotime.html
+      - text: ST Co-expression & Enrichment
+        href: articles/v09_st_coexpression_enrichment.html
+      - text: ST CNV
+        href: articles/v10_st_cnv.html
+    spatial-proteomics:
+      text: Spatial Proteomics
+      menu:
+      - text: SP Preprocessing
+        href: articles/v11_sp_preprocessing.html
+      - text: SP Annotation
+        href: articles/v12_sp_annotation.html
+      - text: SP Spatial Domain
+        href: articles/v13_sp_spatial_domain.html
+      - text: SP Niche
+        href: articles/v14_sp_niche.html
+      - text: SP Enrichment
+        href: articles/v15_sp_enrichment.html
+    multiomics:
+      text: Multi-omics Integration
+      menu:
+      - text: ST + SP Integration
+        href: articles/v16_multiomics_integration.html
+    style:
+      text: Style
+      menu:
+      - text: Theme, Palette and Figure Export
+        href: articles/v17_theme_and_palette.html
+
+articles:
+- title: Get Started
+  contents:
+  - articles/v01_quick_start
+  - articles/v00_example_data
+  - articles/v00_gallery
+- title: Spatial Transcriptomics
+  contents:
+  - articles/v02_st_preprocessing
+  - articles/v03_st_annotation
+  - articles/v04_st_spatial_domain
+  - articles/v05_st_neighborhood
+  - articles/v06_st_niche
+  - articles/v07_st_communication
+  - articles/v08_st_pseudotime
+  - articles/v09_st_coexpression_enrichment
+  - articles/v10_st_cnv
+- title: Spatial Proteomics
+  contents:
+  - articles/v11_sp_preprocessing
+  - articles/v12_sp_annotation
+  - articles/v13_sp_spatial_domain
+  - articles/v14_sp_niche
+  - articles/v15_sp_enrichment
+- title: Multi-omics Integration
+  contents:
+  - articles/v16_multiomics_integration
+- title: Style
+  contents:
+  - articles/v17_theme_and_palette
+
+reference:
+- title: ST — Preprocessing
+  desc: >
+    Loading, QC, filtering, normalization, dimensionality reduction and clustering for spatial transcriptomics.
+  contents:
+  - load_st_data
+  - plot_st_elbow
+  - plot_st_hvg
+  - plot_st_pca
+  - plot_st_qc_scatter
+  - plot_st_qc_violin
+  - plot_st_spatial_cluster
+  - plot_st_tsne
+  - plot_st_umap
+  - st_deg
+  - st_dimred
+  - st_filter
+  - st_find_hvg
+  - st_normalize
+  - st_qc
+- title: ST — Annotation and Deconvolution
+  desc: >
+    Marker screening, manual and automatic cell-type assignment, and spot deconvolution.
+  contents:
+  - annotate_celltypes
+  - get_top_expressed
+  - get_top_markers
+  - plot_annotated_umap
+  - plot_marker_dotplot
+  - plot_marker_heatmap
+  - plot_spatial_distribution
+  - plot_spatial_markers
+  - plot_st_celltype_proportion
+  - plot_st_deconv_scatterpie
+  - plot_st_deconv_spatial
+  - st_deconvolute
+- title: ST — Spatial Domains
+  desc: >
+    Neighbourhood-aware clustering into contiguous tissue domains, and their diagnostics.
+  contents:
+  - plot_st_domain_adjacency
+  - plot_st_domain_area
+  - plot_st_domain_dotplot
+  - plot_st_domain_expression
+  - plot_st_domain_marker_heatmap
+  - plot_st_domain_resolution_scan
+  - plot_st_domain_silhouette
+  - plot_st_domain_spatial
+  - plot_st_domain_umap
+  - st_domain_markers
+  - st_domain_stats
+- title: ST — Neighbourhood Statistics
+  desc: >
+    Spatial neighbour graphs, adjacency enrichment, observed/expected ratios and entropy.
+  contents:
+  - plot_st_enrichment_heatmap
+  - plot_st_neighbor_composition_heatmap
+  - plot_st_neighbor_composition_stack
+  - plot_st_neighbor_graph
+  - plot_st_oe_ratio_heatmap
+  - plot_st_spatial_entropy
+  - st_build_spatial_network
+  - st_neighborhood_composition
+  - st_neighborhood_enrichment
+  - st_neighborhood_interaction
+- title: ST — Niches
+  desc: >
+    Recurrent neighbourhood compositions, their markers, similarity and interactions.
+  contents:
+  - plot_st_niche_adjacency_network
+  - plot_st_niche_alluvial
+  - plot_st_niche_composition
+  - plot_st_niche_domain_compare
+  - plot_st_niche_enrichment_bubble
+  - plot_st_niche_gsva_heatmap
+  - plot_st_niche_interaction_chord
+  - plot_st_niche_lr_bubble
+  - plot_st_niche_radar
+  - plot_st_niche_rna_dotplot
+  - plot_st_niche_rna_heatmap
+  - plot_st_niche_rna_spatial
+  - plot_st_niche_rna_volcano
+  - plot_st_niche_similarity_heatmap
+  - plot_st_niche_spatial
+  - plot_st_niche_summary
+  - st_define_niche
+  - st_niche_interaction
+  - st_niche_markers
+  - st_niche_pathway
+  - st_niche_similarity
+- title: ST — Cell Communication
+  desc: >
+    Ligand-receptor inference, aggregate networks and distance decay.
+  contents:
+  - plot_st_comm_chord
+  - plot_st_comm_distance_decay
+  - plot_st_comm_domain
+  - plot_st_comm_network
+  - plot_st_comm_niche
+  - plot_st_comm_pathway_heatmap
+  - plot_st_comm_sender_receiver
+  - plot_st_comm_spatial
+  - plot_st_lr_bubble
+  - plot_st_lr_coexpression
+  - st_communication
+  - st_communication_results
+  - st_communication_strength
+  - st_lr_db
+  - st_lr_db_cellchat
+  - st_lr_db_import
+  - st_lr_db_match_rate
+  - st_lr_db_validate
+- title: ST — Trajectories and Pseudotime
+  desc: >
+    Slingshot and Monocle3 trajectories, trajectory genes and their spatial layout.
+  contents:
+  - plot_st_pseudotime_heatmap
+  - plot_st_slingshot_umap
+  - plot_st_spatial_pseudotime
+  - plot_st_trajectory_alluvial
+  - plot_st_trajectory_composition
+  - st_pseudotime_monocle
+  - st_pseudotime_slingshot
+  - st_trajectory
+  - st_trajectory_genes
+  - st_trajectory_monocle3
+  - st_trajectory_slingshot
+  - theme_spaomni_traj
+- title: ST — RNA Velocity
+  desc: >
+    scVelo entry points and velocity figures. Requires measured spliced/unspliced layers.
+  contents:
+  - plot_st_gene_phase
+  - plot_st_latent_time_spatial
+  - plot_st_latent_time_umap
+  - plot_st_velocity_arrow
+  - plot_st_velocity_confidence
+  - plot_st_velocity_heatmap
+  - plot_st_velocity_stream
+  - st_run_scvelo
+  - st_velocity_genes
+- title: ST — Co-expression and Spatial Autocorrelation
+  desc: >
+    WGCNA / hdWGCNA modules, hub genes, Moran's I, Geary's C and Lee's L.
+  contents:
+  - plot_st_gene_dendrogram
+  - plot_st_hub_network
+  - plot_st_module_eigengene_umap
+  - plot_st_module_network
+  - plot_st_module_niche
+  - plot_st_module_spatial
+  - plot_st_module_trait_heatmap
+  - plot_st_moran_ranking
+  - plot_st_spatial_autocorrelation
+  - st_coexpression
+  - st_feature_correlation
+  - st_hub_genes
+  - st_spatial_autocorrelation
+  - st_spatial_correlation
+  - st_wgcna
+- title: ST — Functional Enrichment
+  desc: >
+    Over-representation, GSEA and GSVA against GO, KEGG, Reactome and Hallmark.
+  contents:
+  - plot_st_cnetplot
+  - plot_st_emapplot
+  - plot_st_enrichment_barplot
+  - plot_st_enrichment_dotplot
+  - plot_st_gsea_curve
+  - plot_st_gsva_heatmap
+  - plot_st_pathway_spatial
+  - plot_st_pathway_umap
+  - plot_st_pathway_violin
+  - plot_st_ridgeplot
+  - st_enrichment_go
+  - st_enrichment_kegg
+  - st_enrichment_reactome
+  - st_gsea
+  - st_gsva
+- title: ST — CNV and Malignancy
+  desc: >
+    inferCNV and CopyKAT, CNV burden, malignancy calls and clonal structure.
+  contents:
+  - plot_st_cnv_association
+  - plot_st_cnv_burden_violin
+  - plot_st_cnv_clone_spatial
+  - plot_st_cnv_clone_tree
+  - plot_st_cnv_heatmap
+  - plot_st_cnv_score_boxplot
+  - plot_st_cnv_score_spatial
+  - plot_st_cnv_spatial
+  - plot_st_cnv_umap
+  - plot_st_malignancy_class
+  - plot_st_malignancy_spatial
+  - st_cnv_clones
+  - st_cnv_score
+  - st_malignancy_score
+  - st_run_copykat
+  - st_run_infercnv
+- title: SP — Preprocessing
+  desc: >
+    Loading, QC, normalization and clustering for spatial proteomics panels.
+  contents:
+  - load_sp_data
+  - plot_sp_elbow
+  - plot_sp_filter_comparison
+  - plot_sp_pca
+  - plot_sp_protein_heatmap
+  - plot_sp_protein_spatial
+  - plot_sp_spatial_cluster
+  - plot_sp_umap
+  - sp_deg
+  - sp_dimred
+  - sp_filter
+  - sp_normalize
+  - sp_qc
+  - sp_read_data
+- title: SP — Annotation
+  desc: >
+    Protein marker screening and cell-type assignment.
+  contents:
+  - plot_sp_annotation_alluvial
+  - plot_sp_annotation_spatial
+  - plot_sp_celltype_proportion
+  - plot_sp_composition_stack
+  - plot_sp_marker_heatmap
+  - plot_sp_marker_violin
+  - plot_sp_protein_expression_spatial
+  - sp_annotate_markers
+  - sp_annotate_panel
+- title: SP — Spatial Domains
+  desc: >
+    Domain calling and boundary analysis on proteomics sections.
+  contents:
+  - plot_sp_domain_adjacency
+  - plot_sp_domain_area
+  - plot_sp_domain_boundary
+  - plot_sp_domain_marker_heatmap
+  - plot_sp_domain_spatial
+  - plot_sp_domain_umap
+  - sp_domain_markers
+  - sp_domain_stats
+  - sp_spatial_domain
+- title: SP — Niches
+  desc: >
+    Niche calling, mixing, protein profiles and functional states.
+  contents:
+  - plot_sp_niche_adjacency_network
+  - plot_sp_niche_alluvial
+  - plot_sp_niche_composition
+  - plot_sp_niche_mixing
+  - plot_sp_niche_pathway_heatmap
+  - plot_sp_niche_protein_heatmap
+  - plot_sp_niche_protein_violin
+  - plot_sp_niche_similarity_heatmap
+  - plot_sp_niche_spatial
+  - plot_sp_niche_state_heatmap
+  - plot_sp_niche_umap
+  - sp_define_niche
+  - sp_niche_markers
+  - sp_niche_pathway
+  - sp_niche_similarity
+  - sp_niche_state
+- title: SP — Functional Enrichment
+  desc: >
+    Pathway scoring and enrichment for protein panels.
+  contents:
+  - plot_sp_enrichment_barplot
+  - plot_sp_pathway_heatmap
+  - plot_sp_pathway_spatial
+  - plot_sp_pathway_violin
+  - sp_enrichment_go
+  - sp_enrichment_kegg
+  - sp_enrichment_reactome
+  - sp_pathway_score
+- title: Multi-omics Integration
+  desc: >
+    Section registration, RNA-protein correlation, joint embedding, and niche/domain correspondence between the two modalities.
+  contents:
+  - mo_consistency_score
+  - mo_joint_domain
+  - mo_joint_embedding
+  - mo_joint_niche
+  - mo_map_markers
+  - mo_match_samples
+  - mo_niche_validation
+  - mo_register_coords
+  - mo_rna_protein_correlation
+  - multiomics_integration
+  - plot_mo_alluvial
+  - plot_mo_chord
+  - plot_mo_consistency_spatial
+  - plot_mo_correlation_heatmap
+  - plot_mo_correlation_scatter
+  - plot_mo_domain_correspondence
+  - plot_mo_joint_domain_spatial
+  - plot_mo_joint_niche_spatial
+  - plot_mo_joint_umap
+  - plot_mo_marker_spatial_compare
+  - plot_mo_niche_correspondence
+  - plot_mo_paired_violin
+  - plot_mo_pathway_compare
+  - plot_mo_radar
+  - plot_mo_registration
+  - plot_mo_summary
+- title: Theme and Palette
+  desc: >
+    The house style: palette, scales and themes shared by every plot_* function.
+  contents:
+  - scale_color_spaomni
+  - scale_color_spaomni_c
+  - scale_fill_spaomni
+  - scale_fill_spaomni_c
+  - spaomni_colors
+  - spaomni_gradient
+  - spaomni_pal
+  - spaomni_palette
+  - theme_spaomni
+  - theme_spaomni_spatial
+  - theme_white_bg
+- title: Plot Utilities
+  desc: >
+    Session-wide figure style, consistent colours across modules, and export
+    of any SpaOmni figure at its intended size (PNG / PDF / SVG / TIFF).
+  contents:
+  - spaomni_style
+  - spaomni_save
+  - spaomni_set_colors
+  - spaomni_get_colors
+  - make_shared_spaomni_palette

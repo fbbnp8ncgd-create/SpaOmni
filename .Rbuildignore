@@ -1,0 +1,25 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^\.github$
+^doc$
+^Meta$
+^_pkgdown\.yml$
+^docs$
+^site-src$
+^pkgdown$
+^\.lintr$
+^codecov\.yml$
+^run_checks\.R$
+^scripts$
+^\.Rhistory$
+^\.DS_Store$
+# The 17 illustrated tutorials and their 178 MB of figures live under
+# vignettes/articles/. pkgdown builds them into the website; R CMD build skips
+# them, which is what keeps the tarball at a few MB instead of 370 MB.
+^vignettes/articles$
+# Home-page gallery thumbnails are only used by the pkgdown site.
+^man/figures/gallery_.*\.png$
+# stray device output from a non-interactive plotting run; not part of the package
+^Rplots\.pdf$
+^\.git$

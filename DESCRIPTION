@@ -1,0 +1,118 @@
+Package: SpaOmni
+Type: Package
+Title: Integrated Spatial Transcriptomics and Spatial Proteomics Analysis
+Version: 1.0.0
+Date: 2026-11-12
+Authors@R: c(
+    person("Yuting", "Song", email = "yuting_kt@163.com", role = c("aut", "cre"))
+    )
+Description: A comprehensive R package for spatial transcriptomics (ST) and spatial
+    proteomics (SP) analysis, supporting multi-omics integration. SpaOmni provides
+    modules for preprocessing, annotation, spatial domain identification, neighborhood
+    analysis, niche analysis, spatial communication, pseudotime analysis, RNA velocity,
+    co-expression analysis, functional enrichment, CNV inference, and ST+SP multi-omics
+    integration with niche validation. All visualization functions share one
+    publication-quality style (low-saturation palette, consistent typography,
+    adaptive canvas sizes) and export PNG, PDF, SVG and TIFF at their intended
+    size.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    Seurat (>= 5.0.0),
+    SeuratObject,
+    ggplot2 (>= 3.4.0),
+    dplyr,
+    tidyr,
+    tibble,
+    Matrix,
+    methods,
+    stats,
+    utils,
+    grDevices,
+    graphics,
+    grid,
+    tools,
+    scales,
+    patchwork,
+    igraph,
+    data.table,
+    rlang,
+    tidyselect
+Suggests:
+    SingleCellExperiment,
+    SpatialExperiment,
+    S4Vectors,
+    scran,
+    scater,
+    SingleR,
+    celldex,
+    SPOTlight,
+    BayesSpace,
+    slingshot,
+    monocle3,
+    WGCNA,
+    dynamicTreeCut,
+    hdWGCNA,
+    clusterProfiler,
+    enrichplot,
+    org.Hs.eg.db,
+    org.Mm.eg.db,
+    DOSE,
+    ReactomePA,
+    GSVA,
+    msigdbr,
+    msigdb,
+    GSEABase,
+    infercnv,
+    copykat,
+    CellChat,
+    NMF,
+    circlize,
+    ComplexHeatmap,
+    ggalluvial,
+    ggdendro,
+    ggraph,
+    ggrepel,
+    ggradar,
+    ggridges,
+    ggrastr,
+    spdep,
+    deldir,
+    RANN,
+    harmony,
+    lisi,
+    reticulate,
+    pheatmap,
+    ape,
+    ggtree,
+    cluster,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown,
+    BiocParallel,
+    SummarizedExperiment,
+    hdf5r,
+    AnnotationDbi,
+    GO.db,
+    reactome.db,
+    FNN,
+    MuSiC,
+    SeuratDisk,
+    chorddiag,
+    fgsea,
+    geometry,
+    leiden,
+    mgcv,
+    reshape2,
+    scatterpie,
+    spacexr,
+    ragg,
+    png,
+    viridisLite,
+    svglite
+URL: https://github.com/fbbnp8ncgd-create/SpaOmni, https://fbbnp8ncgd-create.github.io/SpaOmni/
+BugReports: https://github.com/fbbnp8ncgd-create/SpaOmni/issues
+Config/roxygen2/version: 8.1.0
+RoxygenNote: 7.3.3
