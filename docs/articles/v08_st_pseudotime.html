@@ -98,10 +98,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>ST Pseudotime and RNA Velocity</h1>
-                        <h4 data-toc-skip class="author">Yuting
-Song</h4>
             
-            <h4 data-toc-skip class="date">2026-11-12</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fbbnp8ncgd-create/SpaOmni/blob/HEAD/vignettes/articles/v08_st_pseudotime.Rmd" class="external-link"><code>vignettes/articles/v08_st_pseudotime.Rmd</code></a></small>
       <div class="d-none name"><code>v08_st_pseudotime.Rmd</code></div>
@@ -243,11 +240,7 @@ cell types flow between pseudotime bins.</div>
 <div class="section level2">
 <h2 id="monocle3">Monocle3<a class="anchor" aria-label="anchor" href="#monocle3"></a>
 </h2>
-<p>Monocle3 requires the <code>monocle3</code> package and an explicit
-root cluster. The Seurat object is converted with monocle3’s own
-<code>new_cell_data_set()</code> rather than through
-<code>SeuratWrappers</code>, which needs R &gt;= 4.4 and is not a
-dependency of SpaOmni.</p>
+<p>Monocle3 requires the <code>monocle3</code> package and an explicit root cluster. Seurat objects are converted using <code>monocle3::new_cell_data_set()</code>.</p>
 <p>Existing UMAP/tSNE embeddings are carried into the
 <code>cell_data_set</code>; PCA deliberately is not, so that monocle3
 still runs <code>preprocess_cds()</code> and fills the auxiliary slots

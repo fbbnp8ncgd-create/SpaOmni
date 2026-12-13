@@ -1,7 +1,5 @@
 ---
 title: "SpaOmni: Quick Start"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{SpaOmni: Quick Start}
@@ -46,17 +44,6 @@ devtools::install_github("fbbnp8ncgd-create/SpaOmni")
 library(SpaOmni)
 ```
 
-For local development:
-
-```{r install-local, eval=FALSE}
-# From a source checkout -- run this with the checkout as the working
-# directory, or pass its path instead of ".":
-devtools::install(".")
-
-# Or, to work against the sources without installing:
-devtools::load_all(".")
-```
-
 SpaOmni uses optional packages for specialized analyses. Functions that require an optional package provide installation guidance if it is missing. Check the available packages before starting:
 
 ```{r deps}
@@ -89,11 +76,16 @@ data_dir <- Sys.getenv("SPAOMNI_DATA_DIR", unset = ".")
 
 ## Output directory
 
-The vignettes form one pipeline: each writes plots, tables and Seurat objects under `out_dir`, and the next reads them back. Set `SPAOMNI_OUT_DIR` to keep results between sessions; with nothing set, `vignette_setup.R` uses a per-session temporary directory.
+The tutorials share an output directory for plots, tables and intermediate Seurat objects. Run the setup below at the beginning of each R session, after preparing the example data. Set `SPAOMNI_OUT_DIR` to a persistent directory to reuse results across sessions; otherwise a temporary directory is used.
 
 ```{r output-dir}
 library(SpaOmni)
-out_dir  # created by vignette_setup.R, with plots/ tables/ rds/ underneath
+out_dir <- Sys.getenv("SPAOMNI_OUT_DIR",
+                      unset = file.path(tempdir(), "SpaOmni_run"))
+for (d in c("plots", "tables", "rds")) {
+  dir.create(file.path(out_dir, d), recursive = TRUE, showWarnings = FALSE)
+}
+options(SpaOmni.verbose = TRUE, SpaOmni.seed = 42)
 ```
 
 ## Vignette modules
@@ -155,7 +147,7 @@ spaomni_save(p, file.path(out_dir, "plots", "st_umap_again"), formats = c("png",
 
 ![`plot_st_umap()` — UMAP embedding of the clustered spots.](figures/02_st_umap.png){width=100%}
 
-Files are written at 300 dpi (`spaomni_style(dpi = )` to change) on an opaque white canvas, at a size each function derives from its content — the tissue's aspect ratio, the number of categories, the width of the legend — so a `.png` drops straight into a manuscript figure and a `.pdf` (fonts embedded) or `.svg` stays vector for a journal's production system.
+Files are written at 300 dpi (`spaomni_style(dpi = 600)` to change) on an opaque white canvas, at a size each function derives from its content — the tissue's aspect ratio, the number of categories, the width of the legend — so a `.png` drops straight into a manuscript figure and a `.pdf` (fonts embedded) or `.svg` stays vector for a journal's production system.
 
 ## Visualization theme
 
@@ -188,14 +180,10 @@ shared <- make_shared_spaomni_palette(st_obj, sp_obj,
 spaomni_set_colors(shared)
 ```
 
-## Known limitations
+## Additional requirements
 
-The following analyses have additional input or software requirements:
-
-- **RNA velocity** (`st_velocity()` and its plots) requires measured *spliced* and *unspliced* count layers. Use a dataset with both layers, for example one processed with velocyto or kallisto|bustools. If a required layer is missing, the function reports it.
-- **SpaGCN domains** (`st_spatial_domain(method = "SpaGCN")`) run a Python model through `reticulate`. Without a configured Python environment carrying `SpaGCN`, the call stops with the missing module names and the reticulate setup to fix it; `method = "BayesSpace"`, `"louvain_spatial"` or `"kmeans_spatial"` are pure R and cover the same task.
-
-SpaOmni does **not** depend on `SeuratWrappers` anywhere. The monocle3 conversion in `v08_st_pseudotime` uses monocle3's own constructor, so the package works on R 4.3 and older.
+- **RNA velocity:** `st_run_scvelo()` requires measured spliced and unspliced transcript counts (Seurat assays or a velocyto `.loom` file), and a Python environment with scVelo and its dependencies accessed through `reticulate`.
+- **SpaGCN:** `st_spatial_domain(method = "SpaGCN")` requires a configured Python environment with SpaGCN and its dependencies. R-based alternatives include `"louvain_spatial"`, `"kmeans_spatial"` and `"BayesSpace"` (requires BayesSpace).
 
 ## Session info
 

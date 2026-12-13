@@ -1,7 +1,5 @@
 ---
 title: "SP Functional Enrichment"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{SP Functional Enrichment}

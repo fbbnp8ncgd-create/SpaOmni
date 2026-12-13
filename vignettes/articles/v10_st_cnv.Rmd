@@ -1,7 +1,5 @@
 ---
 title: "ST CNV Inference"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{ST CNV Inference}

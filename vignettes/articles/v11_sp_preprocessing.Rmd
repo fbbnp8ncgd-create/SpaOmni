@@ -1,7 +1,5 @@
 ---
 title: "SP Preprocessing"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{SP Preprocessing}
@@ -62,8 +60,6 @@ sp_obj <- load_sp_data(
 #   assay          = "Protein"
 # )
 
-# Legacy alias (same as Option C):
-# sp_obj <- sp_read_data(protein_matrix, coords, panel_info = panel_info)
 ```
 
 ## Quality Control

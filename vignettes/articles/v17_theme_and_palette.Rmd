@@ -1,7 +1,5 @@
 ---
 title: "Theme, Palette and Figure Export"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Theme, Palette and Figure Export}
@@ -18,18 +16,13 @@ source("vignette_setup.R")
 
 ## Prerequisites
 
-None for the figures — they are drawn from toy data so the style can be
-inspected without a dataset (the script that renders them is
-`website/scripts/make_style_figures.R` in the release folder). The one
-exception is `make_shared_spaomni_palette()`, which needs the annotated
-objects from **`v06_st_niche`** and **`v12_sp_annotation`**.
+The palette, scale and theme examples use simulated data. The shared-palette and figure-export examples use the annotated objects from **`v06_st_niche`** and **`v12_sp_annotation`**.
 
 ## What SpaOmni 1.0.0 standardises
 
 Every `plot_*()` function in SpaOmni draws with the helpers on this page,
 which is what lets a panel from module 04 and a panel from module 16 sit
-in the same manuscript figure without re-styling. Version 1.0.0 rebuilt
-this layer after the SpaOmni manuscript figures:
+in the same manuscript figure without re-styling. The conventions are:
 
 | Element | Convention |
 |---------|------------|
@@ -53,21 +46,13 @@ multi-panel figure later without re-labelling.
 hues, their tints, their shades, and ten intermediate hues.
 `spaomni_colors(n)` takes the first `n`, so a cell type keeps its colour
 when a panel gains categories. The first ten colours are separated by at
-least ΔE 25.6 (CIE-Lab) — the same separation as the saturated palette
-of earlier builds at two thirds of its chroma — and the first two are
-blue and orange rather than red and green.
+least ΔE 25.6 (CIE-Lab), and the first two are blue and orange.
 
 ```{r palette}
 length(spaomni_palette)                                 # 40
 identical(spaomni_colors(5), spaomni_colors(12)[1:5])   # TRUE
 spaomni_colors(6)
 spaomni_gradient(n = 9)          # diverging RdBu, sampled at 9 points
-```
-
-```{r style-sheet}
-# website/scripts/make_style_figures.R draws this sheet with spaomni_colors(40),
-# spaomni_gradient(n = 256) and the sequential ramp, and saves it with
-spaomni_save(sheet, "17_style_reference.png", width = 9, height = 6.4)
 ```
 
 ![The SpaOmni 1.0.0 house style: the 40 categorical colours with their
@@ -140,8 +125,7 @@ spaomni_save(p_fill, "17_scale_fill_spaomni.png", width = 5.6, height = 4.4)
 ramp, interpolated in Lab space. Give them symmetric limits so that white
 means zero; the package's own heatmaps cap z-scores at ±2 and say so in
 the legend. Passing `low`, `mid` and `high` explicitly still gives a
-three-colour ramp, as in earlier versions. For one-sided quantities use a
-sequential ramp instead.
+three-colour ramp. For one-sided quantities use a sequential ramp instead.
 
 ```{r scale-continuous}
 demo_c <- expand.grid(x = seq_len(30), y = seq_len(20))
@@ -176,7 +160,7 @@ every tissue map.](figures/17_scale_color_spaomni_c.png){width="80%"}
 legend_position = "right")` is the base. `border = FALSE` gives L-shaped
 axes (bar and composition charts, embeddings); `grid = TRUE` adds light
 major grid lines. `theme_spaomni_spatial()` removes the axes and frames
-the section in thin grey. Unlike earlier builds it does **not** set
+the section in thin grey. It does **not** set
 `aspect.ratio`: a theme aspect ratio overrides `coord_equal()` and
 stretches a non-square section into a square. `theme_spaomni_traj()` is
 the trajectory variant and `theme_white_bg()` forces an opaque white

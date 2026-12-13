@@ -1,7 +1,5 @@
 ---
 title: "ST + SP Multi-omics Integration"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{ST + SP Multi-omics Integration}

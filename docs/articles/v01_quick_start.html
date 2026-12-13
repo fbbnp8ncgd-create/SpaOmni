@@ -98,10 +98,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>SpaOmni: Quick Start</h1>
-                        <h4 data-toc-skip class="author">Yuting
-Song</h4>
             
-            <h4 data-toc-skip class="date">2026-11-12</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fbbnp8ncgd-create/SpaOmni/blob/HEAD/vignettes/articles/v01_quick_start.Rmd" class="external-link"><code>vignettes/articles/v01_quick_start.Rmd</code></a></small>
       <div class="d-none name"><code>v01_quick_start.Rmd</code></div>
@@ -147,14 +144,6 @@ validation</li>
 <div class="sourceCode" id="cb1-github"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/remote-reexports.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"fbbnp8ncgd-create/SpaOmni"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">SpaOmni</span><span class="op">)</span></span></code></pre></div>
-<p>For local development:</p>
-<div class="sourceCode" id="cb1-local"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># From a source checkout -- run this with the checkout as the working</span></span>
-<span><span class="co"># directory, or pass its path instead of ".":</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Or, to work against the sources without installing:</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/load_all.html" class="external-link">load_all</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span></code></pre></div>
 <p>SpaOmni uses optional packages for specialized analyses. Functions that require an optional package provide installation guidance if it is missing. Check the available packages before starting:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">backends</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CellChat"</span>, <span class="st">"monocle3"</span>, <span class="st">"slingshot"</span>, <span class="st">"BayesSpace"</span>, <span class="st">"hdWGCNA"</span>,</span>
@@ -203,14 +192,14 @@ validation</li>
 <div class="section level2">
 <h2 id="output-directory">Output directory<a class="anchor" aria-label="anchor" href="#output-directory"></a>
 </h2>
-<p>The vignettes form one pipeline: each writes plots, tables and Seurat
-objects under <code>out_dir</code>, and the next reads them back. Set
-<code>SPAOMNI_OUT_DIR</code> to keep results between sessions; with
-nothing set, <code>vignette_setup.R</code> uses a per-session temporary
-directory.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/fbbnp8ncgd-create/SpaOmni" class="external-link">SpaOmni</a></span><span class="op">)</span></span>
-<span><span class="va">out_dir</span>  <span class="co"># created by vignette_setup.R, with plots/ tables/ rds/ underneath</span></span></code></pre></div>
+<p>The tutorials share an output directory for plots, tables and intermediate Seurat objects. Run the setup below at the beginning of each R session, after preparing the example data. Set <code>SPAOMNI_OUT_DIR</code> to a persistent directory to reuse results across sessions; otherwise a temporary directory is used.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r"><code class="sourceCode R">library(SpaOmni)
+out_dir &lt;- Sys.getenv("SPAOMNI_OUT_DIR",
+                      unset = file.path(tempdir(), "SpaOmni_run"))
+for (d in c("plots", "tables", "rds")) {
+  dir.create(file.path(out_dir, d), recursive = TRUE, showWarnings = FALSE)
+}
+options(SpaOmni.verbose = TRUE, SpaOmni.seed = 42)</code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="vignette-modules">Vignette modules<a class="anchor" aria-label="anchor" href="#vignette-modules"></a>
@@ -396,7 +385,7 @@ the plot object is returned and nothing is written.</p>
 <code><a href="../reference/plot_st_umap.html">plot_st_umap()</a></code> — UMAP embedding of
 the clustered spots.</div>
 </div>
-<p>Files are written at 300 dpi (<code>spaomni_style(dpi = )</code> to
+<p>Files are written at 300 dpi (<code>spaomni_style(dpi = 600)</code> to
 change) on an opaque white canvas, at a size each function derives from
 its content — the tissue’s aspect ratio, the number of categories, the
 width of the legend — so a <code>.png</code> drops straight into a
@@ -440,25 +429,12 @@ agrees on what “Macrophage” looks like.</p>
 <span><span class="fu"><a href="../reference/spaomni_set_colors.html">spaomni_set_colors</a></span><span class="op">(</span><span class="va">shared</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="known-limitations">Known limitations<a class="anchor" aria-label="anchor" href="#known-limitations"></a>
+<h2 id="known-limitations">Additional requirements<a class="anchor" aria-label="anchor" href="#known-limitations"></a>
 </h2>
-<p>The following analyses have additional input or software requirements:</p>
 <ul>
-<li>
-<strong>RNA velocity</strong> (<code>st_velocity()</code> and its plots) requires measured <em>spliced</em> and <em>unspliced</em> count layers. Use a dataset with both layers, for example one processed with velocyto or kallisto|bustools. If a required layer is missing, the function reports it.</li>
-<li>
-<strong>SpaGCN domains</strong>
-(<code>st_spatial_domain(method = "SpaGCN")</code>) run a Python model
-through <code>reticulate</code>. Without a configured Python environment
-carrying <code>SpaGCN</code>, the call stops with the missing module
-names and the reticulate setup to fix it;
-<code>method = "BayesSpace"</code>, <code>"louvain_spatial"</code> or
-<code>"kmeans_spatial"</code> are pure R and cover the same task.</li>
+<li><strong>RNA velocity:</strong> <code><a href="../reference/st_run_scvelo.html">st_run_scvelo()</a></code> requires measured spliced and unspliced transcript counts (Seurat assays or a velocyto <code>.loom</code> file), and a Python environment with scVelo and its dependencies accessed through <code>reticulate</code>.</li>
+<li><strong>SpaGCN:</strong> <code>st_spatial_domain(method = "SpaGCN")</code> requires a configured Python environment with SpaGCN and its dependencies. R-based alternatives include <code>"louvain_spatial"</code>, <code>"kmeans_spatial"</code> and <code>"BayesSpace"</code> (requires BayesSpace).</li>
 </ul>
-<p>SpaOmni does <strong>not</strong> depend on
-<code>SeuratWrappers</code> anywhere. The monocle3 conversion in
-<code>v08_st_pseudotime</code> uses monocle3’s own constructor, so the
-package works on R 4.3 and older.</p>
 </div>
 <div class="section level2">
 <h2 id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>

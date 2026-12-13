@@ -1,7 +1,5 @@
 ---
 title: "SP Spatial Domain Analysis"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{SP Spatial Domain Analysis}

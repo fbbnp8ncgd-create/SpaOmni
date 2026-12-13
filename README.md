@@ -63,7 +63,7 @@ devtools::install_github("fbbnp8ncgd-create/SpaOmni")
 library(SpaOmni)
 ```
 
-If you have a local package source checkout, use `devtools::install(".")` from that directory. For the full dependency matrix, see the [Quick Start tutorial](https://fbbnp8ncgd-create.github.io/SpaOmni/articles/v01_quick_start.html).
+For optional analysis dependencies, see the [Quick Start tutorial](https://fbbnp8ncgd-create.github.io/SpaOmni/articles/v01_quick_start.html).
 
 ## Example data
 
@@ -110,5 +110,3 @@ For new datasets, use marker-based annotation or an appropriate reference datase
 Save intermediate Seurat objects with `saveRDS()` and record the input data, software versions, relevant dependencies, parameters and random seeds for reproducible analyses. Plotting functions provide a common `save_path` interface; `spaomni_style()` and `spaomni_save()` support consistent output formats.
 
 Please use the [package citation](https://fbbnp8ncgd-create.github.io/SpaOmni/authors.html#citation) when referencing SpaOmni. The package is licensed under [MIT](https://fbbnp8ncgd-create.github.io/SpaOmni/LICENSE.html).
-
-**Website maintainers:** this archive includes the R package source, vignette source files, and the prebuilt `docs/` site. The `site-src/` directory contains the customized homepage source files.

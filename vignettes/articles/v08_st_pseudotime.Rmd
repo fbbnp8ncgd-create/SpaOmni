@@ -1,7 +1,5 @@
 ---
 title: "ST Pseudotime and RNA Velocity"
-author: "Yuting Song"
-date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{ST Pseudotime and RNA Velocity}
@@ -121,7 +119,7 @@ plot_st_trajectory_alluvial(
 
 ## Monocle3
 
-Monocle3 requires the `monocle3` package and an explicit root cluster. The Seurat object is converted with monocle3's own `new_cell_data_set()` rather than through `SeuratWrappers`, which needs R >= 4.4 and is not a dependency of SpaOmni.
+Monocle3 requires the `monocle3` package and an explicit root cluster. Seurat objects are converted using `monocle3::new_cell_data_set()`.
 
 Existing UMAP/tSNE embeddings are carried into the `cell_data_set`; PCA deliberately is not, so that monocle3 still runs `preprocess_cds()` and fills the auxiliary slots `learn_graph()` needs.
 

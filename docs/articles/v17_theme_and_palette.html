@@ -98,10 +98,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Theme, Palette and Figure Export</h1>
-                        <h4 data-toc-skip class="author">Yuting
-Song</h4>
             
-            <h4 data-toc-skip class="date">2026-11-12</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fbbnp8ncgd-create/SpaOmni/blob/HEAD/vignettes/articles/v17_theme_and_palette.Rmd" class="external-link"><code>vignettes/articles/v17_theme_and_palette.Rmd</code></a></small>
       <div class="d-none name"><code>v17_theme_and_palette.Rmd</code></div>
@@ -112,13 +109,7 @@ Song</h4>
 <div class="section level2">
 <h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
 </h2>
-<p>None for the figures — they are drawn from toy data so the style can
-be inspected without a dataset (the script that renders them is
-<code>website/scripts/make_style_figures.R</code> in the release
-folder). The one exception is
-<code><a href="../reference/make_shared_spaomni_palette.html">make_shared_spaomni_palette()</a></code>, which needs the annotated
-objects from <strong><code>v06_st_niche</code></strong> and
-<strong><code>v12_sp_annotation</code></strong>.</p>
+<p>The palette, scale and theme examples use simulated data. The shared-palette and figure-export examples use the annotated objects from <strong><code>v06_st_niche</code></strong> and <strong><code>v12_sp_annotation</code></strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-spaomni-1-0-0-standardises">What SpaOmni 1.0.0 standardises<a class="anchor" aria-label="anchor" href="#what-spaomni-1-0-0-standardises"></a>
@@ -126,8 +117,7 @@ objects from <strong><code>v06_st_niche</code></strong> and
 <p>Every <code>plot_*()</code> function in SpaOmni draws with the
 helpers on this page, which is what lets a panel from module 04 and a
 panel from module 16 sit in the same manuscript figure without
-re-styling. Version 1.0.0 rebuilt this layer after the SpaOmni
-manuscript figures:</p>
+re-styling. The conventions are:</p>
 <table class="table">
 <colgroup>
 <col width="42%">
@@ -193,19 +183,12 @@ into a multi-panel figure later without re-labelling.</p>
 ten muted base hues, their tints, their shades, and ten intermediate
 hues. <code>spaomni_colors(n)</code> takes the first <code>n</code>, so
 a cell type keeps its colour when a panel gains categories. The first
-ten colours are separated by at least ΔE 25.6 (CIE-Lab) — the same
-separation as the saturated palette of earlier builds at two thirds of
-its chroma — and the first two are blue and orange rather than red and
-green.</p>
+ten colours are separated by at least ΔE 25.6 (CIE-Lab), and the first two are blue and orange.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">spaomni_palette</span><span class="op">)</span>                                 <span class="co"># 40</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/spaomni_colors.html">spaomni_colors</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="../reference/spaomni_colors.html">spaomni_colors</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span><span class="op">)</span>   <span class="co"># TRUE</span></span>
 <span><span class="fu"><a href="../reference/spaomni_colors.html">spaomni_colors</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/spaomni_gradient.html">spaomni_gradient</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>          <span class="co"># diverging RdBu, sampled at 9 points</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># website/scripts/make_style_figures.R draws this sheet with spaomni_colors(40),</span></span>
-<span><span class="co"># spaomni_gradient(n = 256) and the sequential ramp, and saves it with</span></span>
-<span><span class="fu"><a href="../reference/spaomni_save.html">spaomni_save</a></span><span class="op">(</span><span class="va">sheet</span>, <span class="st">"17_style_reference.png"</span>, width <span class="op">=</span> <span class="fl">9</span>, height <span class="op">=</span> <span class="fl">6.4</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
 <img src="figures/17_style_reference.png" style="width:100.0%" alt="The SpaOmni 1.0.0 house style: the 40 categorical colours with their positions and hex codes, the diverging RdBu ramp used for centred quantities and the sequential ramp used for one-sided quantities."><div class="figcaption">The SpaOmni 1.0.0 house style: the 40
 categorical colours with their positions and hex codes, the diverging
@@ -285,9 +268,7 @@ and do not consume a palette colour.</p>
 interpolated in Lab space. Give them symmetric limits so that white
 means zero; the package’s own heatmaps cap z-scores at ±2 and say so in
 the legend. Passing <code>low</code>, <code>mid</code> and
-<code>high</code> explicitly still gives a three-colour ramp, as in
-earlier versions. For one-sided quantities use a sequential ramp
-instead.</p>
+<code>high</code> explicitly gives a three-colour ramp. For one-sided quantities use a sequential ramp instead.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">demo_c</span><span class="op">$</span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">demo_c</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">x</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">y</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -326,7 +307,7 @@ map.</div>
 is the base. <code>border = FALSE</code> gives L-shaped axes (bar and
 composition charts, embeddings); <code>grid = TRUE</code> adds light
 major grid lines. <code><a href="../reference/theme_spaomni_spatial.html">theme_spaomni_spatial()</a></code> removes the axes
-and frames the section in thin grey. Unlike earlier builds it does
+and frames the section in thin grey. It does
 <strong>not</strong> set <code>aspect.ratio</code>: a theme aspect ratio
 overrides <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal()</a></code> and stretches a non-square section
 into a square. <code><a href="../reference/theme_spaomni_traj.html">theme_spaomni_traj()</a></code> is the trajectory

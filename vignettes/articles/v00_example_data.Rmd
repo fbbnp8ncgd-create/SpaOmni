@@ -1,6 +1,5 @@
 ---
 title: "Example Data"
-author: "Yuting Song"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Example Data}
@@ -43,7 +42,7 @@ Both modalities are cropped using the shared spatial coordinates in `obsm/spatia
 
 The Python script exports the selected ST counts in sparse format and CODEX intensities as float32, preserving the source cell order. The R script constructs the two Seurat objects with the expression values, spatial coordinates, cell-type annotations and metadata used in the tutorials.
 
-Run the commands from the SpaOmni repository root. Replace the input directory if needed. The Python step requires `h5py` and `numpy`; the R step requires Seurat (v5) and Matrix.
+Download [`export_coad_demo.py`](https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/scripts/export_coad_demo.py) and [`prepare_coad_demo.R`](https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/scripts/prepare_coad_demo.R) into a `scripts/` folder alongside `spatch_coad/`. If you have the full repository, these scripts are already in `scripts/`. Run the commands from their parent directory. The Python step requires `h5py` and `numpy`; the R step requires Seurat (v5) and Matrix.
 
 ```sh
 python -m pip install h5py numpy

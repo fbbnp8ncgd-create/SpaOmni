@@ -98,8 +98,6 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Example Data</h1>
-                        <h4 data-toc-skip class="author">Yuting
-Song</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fbbnp8ncgd-create/SpaOmni/blob/HEAD/vignettes/articles/v00_example_data.Rmd" class="external-link"><code>vignettes/articles/v00_example_data.Rmd</code></a></small>
       <div class="d-none name"><code>v00_example_data.Rmd</code></div>
@@ -153,7 +151,7 @@ Song</h4>
 <li>No <code>codex_common</code> filter or 50 μm binning is applied for this tutorial subset. No new normalization, dimensionality reduction or clustering is performed during example preparation.</li>
 </ul>
 <p>The Python script exports the selected ST counts in sparse format and CODEX intensities as float32, preserving the source cell order. The R script constructs the two Seurat objects with the expression values, spatial coordinates, cell-type annotations and metadata used in the tutorials.</p>
-<p>Run the commands from the SpaOmni repository root. Replace the input directory if needed. The Python step requires <code>h5py</code> and <code>numpy</code>; the R step requires Seurat (v5) and Matrix.</p>
+<p>Download <a href="https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/scripts/export_coad_demo.py"><code>export_coad_demo.py</code></a> and <a href="https://raw.githubusercontent.com/fbbnp8ncgd-create/SpaOmni/main/scripts/prepare_coad_demo.R"><code>prepare_coad_demo.R</code></a> into a <code>scripts/</code> folder alongside <code>spatch_coad/</code>. If you have the full repository, these scripts are already in <code>scripts/</code>. Run the commands from their parent directory. The Python step requires <code>h5py</code> and <code>numpy</code>; the R step requires Seurat (v5) and Matrix.</p>
 <pre><code class="language-sh">python -m pip install h5py numpy
 python scripts/export_coad_demo.py spatch_coad example_data
 Rscript scripts/prepare_coad_demo.R example_data
