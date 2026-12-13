@@ -1,0 +1,110 @@
+<div class="spaomni-home" lang="en">
+<section aria-labelledby="so-hero-heading" class="so-hero">
+<div class="so-wrap so-hero-grid">
+<div class="so-hero-copy">
+<div class="so-eyebrow"><span aria-hidden="true" class="so-eyebrow-dot"></span> SPATIAL BIOLOGY · INTEGRATED ANALYSIS</div>
+<h1 id="so-hero-heading">Explore tissue biology <span>across modalities.</span></h1>
+<p class="so-lead">SpaOmni brings spatial transcriptomics, spatial proteomics and their integration into a modular, Seurat-based R workflow—from tissue organization to cellular niches and cross-modal comparisons.</p>
+<div class="so-actions">
+<a class="so-btn so-btn-primary" href="articles/v01_quick_start.html">Get started <span aria-hidden="true">↗</span></a>
+<a class="so-btn so-btn-quiet" href="#framework">Explore the framework <span aria-hidden="true">↓</span></a>
+</div>
+<div aria-label="Package information" class="so-meta">
+<span>Version 1.0.0</span><span>R ≥ 4.1</span><span>Seurat ≥ 5</span><span>MIT license</span>
+</div>
+</div>
+<div aria-label="Selected SpaOmni output figures" class="so-hero-visual">
+<div class="so-hero-visual-head"><span class="so-mini-label">A SHARED SPATIAL VIEW</span><span aria-hidden="true" class="so-hero-visual-dots"><i></i><i></i><i></i></span></div>
+<div class="so-hero-feature">
+<a class="so-mini-figure so-mini-wide" href="articles/v06_st_niche.html">
+<img alt="Spatial transcriptomics niches mapped onto a tissue section" fetchpriority="high" height="690" src="assets/thumbs/st-niche.webp" width="920"/>
+<span class="so-mini-figure-label"><b class="so-tag st">ST</b> Spatial niche map</span>
+</a>
+<div class="so-mini-row">
+<a class="so-mini-figure" href="articles/v14_sp_niche.html">
+<img alt="Spatial proteomics niches on tissue coordinates" height="690" src="assets/thumbs/sp-niche.webp" width="920"/>
+<span class="so-mini-figure-label"><b class="so-tag sp">SP</b> Protein niches</span>
+</a>
+<a class="so-mini-figure" href="articles/v16_multiomics_integration.html">
+<img alt="Joint multimodal niche distribution on registered tissue coordinates" height="683" src="assets/thumbs/mo-joint.webp" width="920"/>
+<span class="so-mini-figure-label"><b class="so-tag mo">MO</b> Joint niches</span>
+</a>
+</div>
+</div>
+<div class="so-hero-visual-foot"><span>Real example output</span><span>ST → SP → MO</span></div>
+</div>
+</div>
+</section>
+<div aria-label="Platform overview" class="so-statbar">
+<div class="so-wrap so-statbar-inner">
+<span><strong>03</strong> analysis platforms</span>
+<span><strong>17</strong> guided modules</span>
+<span><strong>01</strong> consistent plotting system</span>
+<span><strong>ST + SP</strong> multi-omics workflows</span>
+</div>
+</div>
+<section aria-labelledby="so-platforms-heading" class="so-section" id="platforms">
+<div class="so-wrap">
+<div class="so-section-heading"><div><p class="so-overline">THREE CONNECTED PLATFORMS</p><h2 id="so-platforms-heading">One toolkit. Multiple perspectives.</h2></div><p>Analyze each spatial modality on its own, then explore their correspondence and integration within a unified workflow.</p></div>
+<div class="so-platform-grid">
+<article class="so-platform-card so-st"><div class="so-platform-top"><span class="so-platform-sigil">ST</span><span class="so-platform-code">st_*</span></div><h3>Spatial Transcriptomics</h3><p>From quality control and annotation to domains, multi-scale spatial niches, molecular programs and downstream inference.</p><ul><li>QC, clustering &amp; annotation</li><li>Neighborhoods &amp; MSGD niches</li><li>Communication, trajectories &amp; enrichment</li></ul><a href="articles/v02_st_preprocessing.html">Explore ST workflows <span aria-hidden="true">↗</span></a></article>
+<article class="so-platform-card so-sp"><div class="so-platform-top"><span class="so-platform-sigil">SP</span><span class="so-platform-code">sp_*</span></div><h3>Spatial Proteomics</h3><p>Characterize protein-defined cell identities, tissue organization, spatial niches and functional states.</p><ul><li>Protein preprocessing &amp; clustering</li><li>Cell annotation &amp; spatial domains</li><li>CCX niches &amp; pathway scoring</li></ul><a href="articles/v11_sp_preprocessing.html">Explore SP workflows <span aria-hidden="true">↗</span></a></article>
+<article class="so-platform-card so-mo"><div class="so-platform-top"><span class="so-platform-sigil">MO</span><span class="so-platform-code">mo_*</span></div><h3>Multi-omics Integration</h3><p>Connect RNA- and protein-level measurements through registration, marker correspondence and joint spatial characterization.</p><ul><li>Coordinate registration</li><li>RNA–protein correspondence</li><li>Joint embeddings, domains &amp; niches</li></ul><a href="articles/v16_multiomics_integration.html">Explore MO workflows <span aria-hidden="true">↗</span></a></article>
+</div>
+</div>
+</section>
+<section aria-labelledby="so-framework-heading" class="so-section so-section-tint" id="framework">
+<div class="so-wrap">
+<div class="so-section-heading"><div><p class="so-overline">ANALYTICAL FRAMEWORK</p><h2 id="so-framework-heading">From data to spatial insight.</h2></div><p>A visual overview of how SpaOmni connects modality-specific analysis with spatial niche detection and multi-omics integration.</p></div>
+<figure class="so-framework-figure">
+<a aria-label="View full-resolution SpaOmni analytical framework figure" class="so-expandable" data-expand="framework" href="assets/spaomni-framework-full.png">
+<img alt="SpaOmni analytical overview: (a) transcriptomics and proteomics inputs and preprocessing, (b) MSGD and CCX niche identification, (c) downstream analysis modules, (d) multimodal integration" class="so-framework-image" decoding="async" height="1187" loading="lazy" src="assets/spaomni-framework-preview.webp" width="1920"/>
+<span class="so-image-expand"><span aria-hidden="true">⤢</span> View full resolution</span>
+</a>
+<figcaption><strong>Figure 1.</strong> SpaOmni analysis framework. The diagram is reproduced from the project's supplied figure; select to view the original 6000 px image.</figcaption>
+</figure>
+<div aria-label="Figure panels" class="so-framework-steps"><div><span>A</span><strong>Input &amp; preprocessing</strong><small>ST and SP data preparation</small></div><div><span>B</span><strong>Spatial niche analysis</strong><small>MSGD and CCX approaches</small></div><div><span>C</span><strong>Downstream modules</strong><small>Markers, pathways and interactions</small></div><div><span>D</span><strong>Multimodal analysis</strong><small>Registration and joint characterization</small></div></div>
+</div>
+</section>
+
+<section aria-labelledby="so-features-heading" class="so-section so-section-tint" id="features">
+<div class="so-wrap">
+<div class="so-section-heading"><div><p class="so-overline">DESIGNED FOR RESEARCH WORKFLOWS</p><h2 id="so-features-heading">Consistent from analysis to figure.</h2></div><p>Choose the modules you need, retain intermediate Seurat objects and export figures with a common visual language.</p></div>
+<div class="so-features-grid">
+<div class="so-feature"><span aria-hidden="true" class="so-feature-icon">01</span><h3>Modular workflow</h3><p>Run preprocessing, niche analysis and downstream modules independently, with explicit intermediate objects.</p></div>
+<div class="so-feature"><span aria-hidden="true" class="so-feature-icon">02</span><h3>Spatial context</h3><p>Investigate tissue domains, neighboring cell labels and molecular signatures in their original coordinates.</p></div>
+<div class="so-feature"><span aria-hidden="true" class="so-feature-icon">03</span><h3>Shared visual language</h3><p>Reusable themes, consistent categories and configurable palette mappings across ST, SP and MO plots.</p></div>
+<div class="so-feature"><span aria-hidden="true" class="so-feature-icon">04</span><h3>Figure export</h3><p>Save results as raster or vector figures via the common <code>save_path</code> interface and <code>spaomni_save()</code>.</p></div>
+</div>
+</div>
+</section>
+<section aria-labelledby="so-quick-heading" class="so-section" id="quick-start">
+<div class="so-wrap so-start-grid">
+<div><p class="so-overline">GET STARTED</p><h2 id="so-quick-heading">Start with a few lines of R.</h2><p class="so-start-copy">SpaOmni provides documented workflows for ST, SP and joint analysis. Begin with the ST preprocessing example or open the dedicated platform tutorials.</p><div aria-label="Supported inputs" class="so-formats"><span>Visium</span><span>Visium HD</span><span>Xenium</span><span>h5ad</span><span>CSV / TSV</span><span>Seurat RDS</span></div><a class="so-text-link" href="articles/v01_quick_start.html">Read the full Quick Start <span aria-hidden="true">↗</span></a></div>
+<div class="so-code-wrap"><div class="so-code-header"><span><i aria-hidden="true" class="so-code-dot"></i> R · Quick Start</span><button aria-label="Copy R code to clipboard" id="so-copy-code" type="button">Copy code</button></div><pre><code id="so-code-content"># Install from the project's GitHub repository
+remotes::install_github("fbbnp8ncgd-create/SpaOmni")
+library(SpaOmni)
+
+# Load and preprocess ST data
+obj &lt;- load_st_data("/path/to/visium")
+obj &lt;- st_qc(obj, min_counts = 200,
+             min_features = 50, max_mt_pct = 30)
+obj &lt;- st_filter(obj, min_counts = 500,
+                 max_mt_pct = 20)
+obj &lt;- st_normalize(obj, method = "SCT")
+obj &lt;- st_dimred(obj, npcs = 30, dims = 1:30,
+                 resolution = 1.2, algorithm = 4)
+
+# View the processed data
+plot_st_spatial_cluster(obj)</code></pre></div>
+</div>
+</section>
+<section aria-labelledby="so-docs-heading" class="so-section so-section-docs" id="documentation">
+<div class="so-wrap">
+<div class="so-section-heading"><div><p class="so-overline">LEARN · EXTEND · REPRODUCE</p><h2 id="so-docs-heading">Documentation and tutorials.</h2></div><p>Step-by-step examples are available for each platform, with individual function reference pages for parameters and outputs.</p></div>
+<div class="so-docs-grid"><a href="articles/v02_st_preprocessing.html"><span class="so-tag st">ST GUIDE</span><strong>Transcriptomics workflow</strong><small>Preprocessing → annotation → niches → downstream</small><span aria-hidden="true" class="so-arrow">↗</span></a><a href="articles/v11_sp_preprocessing.html"><span class="so-tag sp">SP GUIDE</span><strong>Proteomics workflow</strong><small>Protein normalization → cell types → niche analysis</small><span aria-hidden="true" class="so-arrow">↗</span></a><a href="articles/v16_multiomics_integration.html"><span class="so-tag mo">MO GUIDE</span><strong>ST + SP integration</strong><small>Registration → correspondence → joint analysis</small><span aria-hidden="true" class="so-arrow">↗</span></a><a href="reference/index.html"><span class="so-tag neutral">REFERENCE</span><strong>Function reference</strong><small>Arguments and examples for documented APIs</small><span aria-hidden="true" class="so-arrow">↗</span></a></div>
+<div class="so-endline"><span>SpaOmni v1.0.0 · R package · MIT License</span><span><a href="authors.html#citation">How to cite</a><span aria-hidden="true"> · </span><a href="LICENSE.html">License</a><span aria-hidden="true"> · </span><a href="articles/index.html">All tutorials</a></span></div>
+</div>
+</section>
+</div>
+<dialog aria-label="Expanded scientific figure" class="so-figure-dialog" id="so-figure-dialog"><div class="so-dialog-toolbar"><strong id="so-dialog-title">SpaOmni figure</strong><div><a href="#" id="so-dialog-original" rel="noopener noreferrer" target="_blank">Open original ↗</a><button aria-label="Close expanded figure" id="so-dialog-close" type="button">Close ×</button></div></div><div class="so-dialog-stage"><img alt="" id="so-dialog-image"/></div></dialog>

@@ -1,0 +1,16 @@
+citHeader("To cite SpaOmni in publications, please use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "SpaOmni: Integrated Spatial Transcriptomics and Spatial Proteomics Analysis",
+  author   = person("Yuting", "Song"),
+  year     = "2026",
+  note     = "R package version 1.0.0",
+  url      = "https://github.com/fbbnp8ncgd-create/SpaOmni",
+  textVersion = paste(
+    "Yuting Song (2026).",
+    "SpaOmni: Integrated Spatial Transcriptomics and Spatial Proteomics Analysis.",
+    "R package version 1.0.0.",
+    "https://github.com/fbbnp8ncgd-create/SpaOmni"
+  )
+)
